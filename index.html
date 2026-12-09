@@ -148,6 +148,12 @@ a{color:var(--ac)}
 .hm .hp{font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hm .hc{aspect-ratio:1;border-radius:4px;border:1px solid var(--ln);background:var(--bg)}
 .hlg{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-size:11px;margin-top:8px}.hlg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.fd{display:flex;gap:10px;padding:10px 0}.fd+.fd{border-top:1px solid var(--ln)}
+.fd>i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px;background:var(--mu)}
+.fd.w>i{background:var(--ac)}.fd.ok>i{background:var(--up)}.fd.i>i{background:var(--c2)}
+.fd b{display:block}.fd .mu{display:block;margin-top:2px;line-height:1.35;white-space:pre-line}
+.vr{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:14px}.vr b{width:96px;flex:none;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vr .tr{flex:1;height:10px;background:var(--ln);border-radius:5px;overflow:hidden}.vr .tr i{display:block;height:100%;background:var(--ac);border-radius:5px}.vr span{width:44px;text-align:right;flex:none}
+.asm{padding:6px}.asm img{display:block;width:100%;border-radius:10px}
 .dt{border-top:1px solid var(--ln);margin-top:12px;padding-top:2px}
 </style>
 </head>
@@ -231,8 +237,8 @@ var SEED=[
 ["Spiderman plank","",""]
 ]]
 ];
-var VER="v28";
-var S,V={sp:"90",sm:"c",sf:null,sx:null,sn:20,sall:false,sfrom:null,po:0,pg:null,pe:false,hr:false,p:null,o:0,x:null,ed:null,r:false,s:false,img:null};
+var VER="v29";
+var S,V={sp:"90",sm:"c",sf:null,sx:null,sn:20,sall:false,sfrom:null,asum:false,aimg:null,aurl:null,ablob:null,aerr:null,po:0,pg:null,pe:false,hr:false,p:null,o:0,x:null,ed:null,r:false,s:false,img:null};
 var uid=function(){return Math.random().toString(36).slice(2,9)};
 function seed(){return{parts:SEED.map(function(p){return{id:uid(),name:p[0],ex:p[1].map(function(x){return{id:uid(),name:x[0],w:x[1],n:x[2],links:"",imgs:[]}})}}),sets:{}}}
 function isDone(id){return((S.done[wk(V.o)]||{})[id])}
@@ -261,7 +267,7 @@ var rc=V.r?mv:'<div class="rc'+(op?' o':'')+'">'+star+'<div class="rb"><div clas
 var h='<div class="card'+(dv&1?' dn':'')+(dv&2?' dn2':'')+(op?' op':'')+'"><div class="rw"'+(V.r?'':' data-a="tog" data-x="'+x.id+'"')+'>'+left+rc+'</div>';
  if(V.x==x.id&&!V.r){
   if(V.ed==x.id){
-   h+='<div class="dt">'+(V.o<0?'<div class="mu" style="margin-top:8px">Minulý týden: zaškrtávátko nahoře jde měnit jen v úpravách.</div>':'')+'<div class="lb">Název</div><input data-f="name" data-x="'+x.id+'" value="'+esc(x.name)+'"><div class="row"><button data-a="tg" data-x="'+x.id+'" class="'+(x.top?'p':'')+'">'+(x.top?'★ Top cvik':'☆ Označit jako top cvik')+'</button></div><div class="lb">Aktuální (nejtěžší) váha</div><input data-f="cur" data-x="'+x.id+'" value="'+esc(x.cur)+'"><div class="lb">Poznámky</div><textarea data-f="n" data-x="'+x.id+'">'+esc(x.n)+'</textarea><div class="lb">Starší váhy</div><textarea data-f="w" data-x="'+x.id+'">'+esc(x.w)+'</textarea><div class="lb">Odkazy na videa (jeden na řádek)</div><textarea data-f="links" data-x="'+x.id+'">'+esc(x.links)+'</textarea><div class="lb">Obrázky (první dva se ukazují v seznamu)</div>'+imgs(x,true)+'<div class="row"><button data-a="addimg" data-x="'+x.id+'">+ Obrázek</button><button class="d" data-a="delex" data-x="'+x.id+'">Smazat cvik</button><button class="p" data-a="done">Hotovo</button></div></div>';
+   h+='<div class="dt">'+(V.o<0?'<div class="mu" style="margin-top:8px">Minulý týden: zaškrtávátko nahoře jde měnit jen v úpravách.</div>':'')+'<div class="lb">Název</div><input data-f="name" data-x="'+x.id+'" value="'+esc(x.name)+'"><div class="row"><button data-a="tg" data-x="'+x.id+'" class="'+(x.top?'p':'')+'">'+(x.top?'★ Top cvik':'☆ Označit jako top cvik')+'</button></div>'+anSecUi(x)+'<div class="lb">Aktuální (nejtěžší) váha</div><input data-f="cur" data-x="'+x.id+'" value="'+esc(x.cur)+'"><div class="lb">Poznámky</div><textarea data-f="n" data-x="'+x.id+'">'+esc(x.n)+'</textarea><div class="lb">Starší váhy</div><textarea data-f="w" data-x="'+x.id+'">'+esc(x.w)+'</textarea><div class="lb">Odkazy na videa (jeden na řádek)</div><textarea data-f="links" data-x="'+x.id+'">'+esc(x.links)+'</textarea><div class="lb">Obrázky (první dva se ukazují v seznamu)</div>'+imgs(x,true)+'<div class="row"><button data-a="addimg" data-x="'+x.id+'">+ Obrázek</button><button class="d" data-a="delex" data-x="'+x.id+'">Smazat cvik</button><button class="p" data-a="done">Hotovo</button></div></div>';
   }else{
    h+='<div class="dt">'+(x.imgs.length?'<div class="big">'+x.imgs.map(function(u,i){return'<img src="'+u+'" data-a="zoom" data-x="'+x.id+'" data-s="'+i+'" alt="">'}).join("")+'</div>':'')+(x.n?'<div class="lb">Poznámky</div><div class="tx">'+esc(x.n)+'</div>':'')+(x.w?'<div class="lb">Starší váhy</div><div class="tx">'+esc(x.w)+'</div>':'')+''+''+'<div class="row">'+lnk(x.links)+'<button class="p" data-a="nw" data-x="'+x.id+'">⬆ Nová váha</button><button data-a="ed" data-x="'+x.id+'">✎ Upravit</button><button data-a="stex" data-x="'+x.id+'">📈 Průběh</button></div></div>';
   }
@@ -430,8 +436,158 @@ function stDetail(){
  s+='<button class="p" data-a="stopen" data-x="'+x.id+'" style="width:100%">Otevřít cvik v partii</button>';
  return s}
 
+/* ===== ANALÝZA (v29) ===== */
+function nrm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")}
+function gk(p){var n=nrm(p.name);if(/^prs/.test(n))return"prsa";if(/^zad/.test(n))return"zada";if(/bicep/.test(n))return"biceps";if(/tricep/.test(n))return"triceps";if(/^ramen/.test(n))return"ramena";if(/^noh/.test(n))return"nohy";if(/^brich/.test(n))return"brisko";if(/kardio/.test(n))return"kardio";return p.id}
+function anCanon(p){var k=gk(p);return k!=p.id&&k!="kardio"}
+function anGuess(x,p){var n=nrm(x.name),g=gk(p),r=[];
+ if(g=="prsa"){if(/press|tlak|bench|dip/.test(n)&&!/fly|rozpazk|crossover/.test(n))r=["triceps","ramena"]}
+ else if(g=="zada"){r=["biceps"];if(/mrtv|deadlift/.test(n))r.push("nohy")}
+ else if(g=="ramena"){if(/press|tlak|arnold|military/.test(n))r=["triceps"]}
+ else if(g=="triceps"){if(/bench|press|dip/.test(n)&&!/pushdown/.test(n))r=["prsa","ramena"]}
+ return r}
+function anSec(x,p){var g=gk(p);return(Array.isArray(x.sec)?x.sec:anGuess(x,p)).filter(function(k){return k!=g})}
+function anSets(k,p){return((S.sets||{})[k]||{})[p.id]||0}
+function anAct(k,p){return anSets(k,p)>0||partTicks(k,p)>0}
+function anPeriod(){var ks=[1,2,3,4].map(function(i){return wk(-i)}),has=ks.some(function(k){return wTicks(k)||wSets(k)});
+ if(!has&&(wTicks(wk(0))||wSets(wk(0))))return{ks:[wk(0)],cur:true};return{ks:ks,cur:false}}
+function anVol(P){var use=P.ks.some(function(k){return wSets(k)>0}),m={},t={};
+ S.parts.forEach(function(p){var s=0,c=0;P.ks.forEach(function(k){s+=anSets(k,p);c+=partTicks(k,p)});m[p.id]=(use?s:c)/P.ks.length;t[p.id]=c/P.ks.length});
+ return{use:use,m:m,t:t}}
+function anPlan(){var os=[0,1,-1];for(var i=0;i<3;i++){var k=wk(os[i]),p=planGet(k);if(p.some(function(r){return r.length}))return{p:p,k:k,o:os[i]}}return null}
+function fm(v){return(Math.round(v*10)/10).toString().replace(".",",")}
+function anNames(a,n){n=n||3;return a.slice(0,n).map(function(x){return x.name}).join(", ")+(a.length>n?" …":"")}
+function anFind(){
+ var out=[],P=anPeriod(),vo=anVol(P),DY=["Po","Út","St","Čt","Pá","So","Ne"],tr=(Date.now()-S.since)/(7*864e5);
+ var dw=0;for(var i=0;i<12;i++){if(wTicks(wk(-i))||wSets(wk(-i)))dw++}
+ function add(lv,t,d){out.push({lv:lv,t:t,d:d})}
+ function pById(id){return S.parts.find(function(q){return q.id==id})}
+ /* překryvy partií podle plánu */
+ var pl0=anPlan();
+ if(!pl0)add("i","Týdenní plán je prázdný","Bez plánu nejde ohlídat překryvy a pořadí partií. Vyplň ho v záložce Rozvrh.");
+ else{
+  var nov=0;
+  pl0.p.forEach(function(r,i){var ids=r.filter(pById);
+   for(var ia=0;ia<ids.length;ia++)for(var ib=ia+1;ib<ids.length;ib++){var A=pById(ids[ia]),B=pById(ids[ib]);if(A==B)continue;
+    var e1=anCanon(B)?A.ex.filter(function(x){return anSec(x,A).indexOf(gk(B))>-1}):[],e2=anCanon(A)?B.ex.filter(function(x){return anSec(x,B).indexOf(gk(A))>-1}):[];
+    if(!e1.length&&!e2.length)continue;nov++;
+    var mild=(gk(A)=="zada"&&gk(B)=="biceps")||(gk(A)=="biceps"&&gk(B)=="zada");
+    add(mild?"i":"w",DY[i]+": "+A.name+" + "+B.name,(e1.length?A.name+": "+anNames(e1)+" zatěžuje i partii "+B.name+".\n":"")+(e2.length?B.name+": "+anNames(e2)+" zatěžuje i partii "+A.name+".\n":"")+"Pořadí v plánu: "+ids.map(function(q){return pById(q).name}).join(" → ")+"."+(mild?" Běžná kombinace, jen ber v úvahu.":" Zvaž tyto cviky vynechat nebo přesunout na jiný den."))}});
+  var nx=[];
+  for(var i=0;i<6;i++){var ra=pl0.p[i].filter(pById),rb=pl0.p[i+1].filter(pById);
+   ra.forEach(function(a){rb.forEach(function(b){if(ra.indexOf(b)>-1||a==b)return;var A=pById(a),B=pById(b);if(!anCanon(B))return;var g=gk(B),ex=A.ex.filter(function(x){return anSec(x,A).indexOf(g)>-1});if(ex.length)nx.push(DY[i]+" → "+DY[i+1]+": "+A.name+" → "+B.name+" ("+ex.length+" "+pl(ex.length,"cvik","cviky","cviků")+")")})})}
+  if(nx.length)add("i","Zatěžované partie hned další den",nx.slice(0,4).join("\n")+(nx.length>4?"\n…":"")+"\nTa partie tak nemá den na odpočinek.");
+  if(!nov&&!nx.length)add("ok","Plán bez překryvů","V plánu na "+(pl0.o==0?"tento":pl0.o==1?"příští":"minulý")+" týden se partie nepřekrývají ani v rámci dne, ani hned po sobě.");
+ }
+ if(dw>0){
+  /* dlouho bez partie */
+  var ng=[],mx=0;
+  S.parts.forEach(function(p){var g=gk(p);if(g=="kardio"||!p.ex.length)return;var wa=null;for(var i=0;i<12;i++){if(anAct(wk(-i),p)){wa=i;break}}
+   if(wa==null){if(tr>=3){ng.push(p.name+" – v posledních 12 týdnech bez záznamu");mx=9}}else if(wa>=2){ng.push(p.name+" – naposledy před "+wa+" týdny");mx=Math.max(mx,wa)}});
+  if(ng.length)add(mx>=3?"w":"i","Partie dlouho nepřišly na řadu",ng.join("\n"));
+  /* tlak / tah */
+  var sm=function(keys){var t=0;S.parts.forEach(function(p){if(keys.indexOf(gk(p))>-1)t+=vo.m[p.id]});return t},ps=sm(["prsa","ramena","triceps"]),pu=sm(["zada","biceps"]),un=vo.use?"sérií":"cviků";
+  if(ps+pu>0){var tx="Týdně průměrně: tlak "+fm(ps)+", tah "+fm(pu)+" "+un+" (tlak = prsa, ramena, triceps; tah = záda, biceps).";
+   if(pu<0.7*ps)add("w","Tlaku je výrazně víc než tahu",tx+" Pro zdravá ramena a postoj by tahu mělo být aspoň stejně.");
+   else if(ps<0.5*pu)add("i","Tahu je výrazně víc než tlaku",tx);
+   else add("ok","Tlak a tah jsou vyvážené",tx)}
+  /* horní / spodní */
+  var lg=sm(["nohy"]),up=sm(["prsa","zada","biceps","triceps","ramena"]);
+  if(lg+up>0){var sh=lg/(lg+up),t2="Nohy tvoří "+Math.round(sh*100)+" % objemu (průměr "+fm(lg)+" vs. "+fm(up)+" "+un+" týdně na horní polovinu).";
+   if(sh<0.15)add(lg==0?"w":"i","Nohy mají málo objemu",t2);else if(sh>=0.2)add("ok","Horní a spodní polovina těla",t2)}
+  /* extrémy objemu (jen série) */
+  if(vo.use){var ex2=[];S.parts.forEach(function(p){var g=gk(p);if(["prsa","zada","nohy","ramena"].indexOf(g)<0)return;var v=vo.m[p.id];if(v>0&&v<4)ex2.push(p.name+": jen "+fm(v)+" sérií týdně");else if(v>30)ex2.push(p.name+": až "+fm(v)+" sérií týdně")});
+   if(ex2.length)add("i","Neobvyklý objem",ex2.join("\n"))}
+  /* základní cviky */
+  var tops=[],noStar=[];
+  S.parts.forEach(function(p){if(gk(p)=="kardio"||!p.ex.length)return;var tp=p.ex.filter(function(x){return x.top});if(!tp.length)noStar.push(p.name);tp.forEach(function(x){var t=P.ks.filter(function(k){return(S.done[k]||{})[x.id]}).length;tops.push({x:x,p:p,t:t})})});
+  if(tops.length){var n=P.ks.length,need=Math.ceil(n*0.75),reg=tops.filter(function(o){return o.t>=need}),irr=tops.filter(function(o){return o.t<need&&o.t<=Math.floor(n/2)&&tr>=n});
+   if(irr.length)add("w","Základní cviky cvičíš nepravidelně",irr.slice(0,6).map(function(o){return o.x.name+" ("+o.t+"× ze "+n+" týdnů)"}).join("\n")+(irr.length>6?"\n…":""));
+   if(reg.length)add("ok","Základ držíš",reg.length+" ze "+tops.length+" základních cviků ★ cvičíš pravidelně.");
+   var st=stagn().filter(function(o){return o.x.top});
+   if(st.length)add("w","Základní cvik bez zlepšení",st.slice(0,5).map(function(o){return o.x.name+" – "+(o.dd==null?"bez zaznamenaného zlepšení":"bez změny váhy "+o.dd+" dní")}).join("\n"))}
+  if(noStar.length&&noStar.length<S.parts.length)add("i","Partie bez základního cviku ★",noStar.join(", ")+". Označ hvězdičkou základní cviky, ať je můžu hlídat.");
+  else if(noStar.length)add("i","Nemáš označené základní cviky ★","V úpravách cviku klepni na „Označit jako top cvik“. Pak aplikace hlídá pravidelnost a váhy právě těch hlavních.");
+  /* plán vs. realita minulý týden */
+  var pk=planGet(wk(-1)),lw=wk(-1);
+  if(pk.some(function(r){return r.length})&&(wTicks(lw)||wSets(lw))){var seen={},miss=[];pk.forEach(function(r){r.forEach(function(id){var p=pById(id);if(!p||seen[id])return;seen[id]=1;if(!anAct(lw,p))miss.push(p.name)})});
+   if(miss.length)add("w","Minulý týden naplánováno, bez záznamu",miss.join(", "))}
+ }else add("i","Zatím málo dat","Za posledních 12 týdnů není žádný záznam. Zaškrtávej cviky a sériemi, kontrola se pak rozběhne.");
+ var o={w:0,i:1,ok:2};out.sort(function(a,b){return o[a.lv]-o[b.lv]});return out}
+function anFd(f){return'<div class="fd '+f.lv+'"><i></i><div><b>'+esc(f.t)+'</b><span class="mu">'+esc(f.d)+'</span></div></div>'}
+function anHtml(){
+ if(V.asum)return anSumHtml();
+ var F=anFind(),P=anPeriod(),vo=anVol(P),mx=0;S.parts.forEach(function(p){mx=Math.max(mx,vo.m[p.id])});
+ var h='<div class="top"><h2>🧠 Analýza</h2></div>';
+ h+='<div class="card"><div class="lb" style="margin-top:0">Tvůj cíl a omezení</div><textarea data-f="goal" placeholder="Např. budování svalů, 4 tréninky týdně, citlivé lokty…" style="min-height:84px">'+esc(S.goal||"")+'</textarea><div class="mu" style="margin-top:6px">Přidá se do souhrnu pro Claude.</div></div>';
+ h+=sec("Automatická kontrola",P.cur?"tento týden":"posledních 4 týdnů",F.map(anFd).join(""));
+ h+=sec("Objem na partii",vo.use?"série týdně (průměr)":"cviky týdně (průměr)",S.parts.filter(function(p){return gk(p)!="kardio"}).map(function(p){var v=vo.m[p.id];return'<div class="vr"><b>'+esc(p.name)+'</b><div class="tr"><i style="width:'+(mx?Math.round(v/mx*100):0)+'%"></i></div><span>'+fm(v)+'</span></div>'}).join(""));
+ return h+'<button class="p" data-a="ansum" style="width:100%;margin-top:4px">📷 Souhrn pro Claude</button><div class="mu" style="text-align:center;margin:8px 0 0">Vytvoří obrázek, který vložíš do chatu na claude.ai.</div>'}
+function anSumHtml(){
+ var h='<div class="top"><button class="bk" data-a="anback">← Analýza</button><h2>📷 Souhrn</h2></div>';
+ if(V.aerr)return h+'<div class="card">Obrázek se nepodařilo vytvořit.</div>';
+ if(!V.aimg)return h+'<div class="card mu">Vytvářím obrázek…</div>';
+ return h+'<div class="card asm"><img src="'+V.aimg+'" alt="Souhrn tréninku"></div><div class="row"><button class="p" data-a="ansh">⇪ Sdílet / uložit</button><button data-a="ancp">⧉ Kopírovat</button><button data-a="andl">⬇ Stáhnout</button></div><div class="mu" style="margin-top:8px">Obrázek vlož do chatu na claude.ai (nebo ho podrž prstem a ulož). Pokyn pro Claude je v obrázku dole.</div>'}
+function anMake(){
+ V.aimg=null;V.aerr=null;var old=V.aurl;
+ anImage().then(function(b){V.ablob=b;if(old)URL.revokeObjectURL(old);V.aurl=URL.createObjectURL(b);V.aimg=V.aurl;if(V.asum)render()}).catch(function(){V.aerr=true;if(V.asum)render()})}
+function anFile(){return new File([V.ablob],"treninkovy-souhrn.png",{type:"image/png"})}
+function anImage(){
+ var W=1080,M=48,CW=W-2*M,F="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",DY=["Pondělí","Úterý","Středa","Čtvrtek","Pátek","Sobota","Neděle"];
+ function run(cx,dry){
+  var y=M;
+  function fnt(sz,wt){cx.font=(wt||400)+" "+sz+"px "+F}
+  function wrap(t,sz,wt,mw){fnt(sz,wt);var out=[];String(t).split("\n").forEach(function(par){var ws=par.split(" "),l="";ws.forEach(function(s){var tt=l?l+" "+s:s;if(cx.measureText(tt).width>mw&&l){out.push(l);l=s}else l=tt});out.push(l)});return out}
+  function T(t,sz,col,wt,x,mw,lh){x=x==null?M:x;mw=mw||(W-M-x);lh=lh||Math.round(sz*1.35);var ls=wrap(t,sz,wt,mw);if(!dry){fnt(sz,wt);cx.fillStyle=col;cx.textBaseline="top";ls.forEach(function(l,i){cx.fillText(l,x,y+i*lh)})}y+=ls.length*lh}
+  function H(t){y+=26;if(!dry){cx.fillStyle="#e8590c";cx.fillRect(M,y+3,8,34)}T(t,34,"#1a1c20",700,M+22);y+=10}
+  function R(l,r,sz,cl,cr,wl){var rw=0;fnt(sz,600);rw=r?cx.measureText(r).width+24:0;var ls=wrap(l,sz,wl||400,CW-rw),lh=Math.round(sz*1.4);if(!dry){cx.textBaseline="top";fnt(sz,wl||400);cx.fillStyle=cl||"#1a1c20";ls.forEach(function(q,i){cx.fillText(q,M,y+i*lh)});if(r){fnt(sz,600);cx.fillStyle=cr||"#1a1c20";cx.textAlign="right";cx.fillText(r,W-M,y);cx.textAlign="left"}}y+=ls.length*lh+6}
+  if(!dry){cx.fillStyle="#fff";cx.fillRect(0,0,W,cx.canvas.height)}
+  T("Tréninkový souhrn",50,"#1a1c20",800);
+  T(new Date().toLocaleDateString("cs-CZ")+" · aplikace „Můj fitness plán“",26,"#6b7078",400);
+  var P=anPeriod(),vo=anVol(P),pl0=anPlan(),F2=anFind();
+  T("Rozbor dat: "+(P.cur?"tento týden (zatím nejsou kompletní týdny)":"posledních 4 dokončených týdnů"),26,"#6b7078",400);
+  if(S.goal&&S.goal.trim()){H("Cíl a omezení");T(S.goal.trim(),30,"#1a1c20",400)}
+  H("Týdenní rozvrh"+(pl0?(pl0.o==0?" (tento týden)":pl0.o==1?" (příští týden)":" (minulý týden)"):""));
+  if(!pl0)T("Plán není vyplněn.",30,"#6b7078",400);
+  else pl0.p.forEach(function(r,i){var nm=r.map(function(id){var q=S.parts.find(function(z){return z.id==id});return q?q.name:null}).filter(Boolean);R(DY[i],nm.length?nm.join(" → "):"volno",30,"#1a1c20",nm.length?"#1a1c20":"#9a9fa8",600)});
+  H("Objem na partii – průměr za týden ("+(vo.use?"série":"zaškrtnuté cviky")+")");
+  var mx=0;S.parts.forEach(function(p){mx=Math.max(mx,vo.m[p.id])});
+  S.parts.filter(function(p){return gk(p)!="kardio"}).forEach(function(p){var v=vo.m[p.id];
+   if(!dry){cx.textBaseline="top";fnt(28,600);cx.fillStyle="#1a1c20";cx.fillText(p.name.length>22?p.name.slice(0,21)+"…":p.name,M,y);cx.fillStyle="#eceef1";cx.fillRect(M+370,y+6,420,20);cx.fillStyle="#e8590c";cx.fillRect(M+370,y+6,mx?420*v/mx:0,20);fnt(28,600);cx.fillStyle="#1a1c20";cx.textAlign="right";cx.fillText(fm(v)+(vo.use?" sérií":" cviků"),W-M,y);cx.textAlign="left"}y+=40});
+  var tops=[];S.parts.forEach(function(p){if(gk(p)=="kardio")return;p.ex.forEach(function(x){if(x.top)tops.push({x:x,p:p})})});
+  H("Základní cviky ★ (váha, pravidelnost)");
+  if(!tops.length)T("Žádný cvik není označen jako základní.",30,"#6b7078",400);
+  tops.slice(0,28).forEach(function(o){var n=P.ks.length,t=P.ks.filter(function(k){return(S.done[k]||{})[o.x.id]}).length,li=lastImp(o.x);
+   R(o.p.name+": "+o.x.name,(o.x.cur||"–")+" · "+t+"/"+n+" týd.",28,"#1a1c20","#1a1c20",400);
+   T("poslední zlepšení váhy: "+(li?"před "+dAgo(li)+" dny":"bez záznamu"),22,"#6b7078",400,M+20)});
+  H("Cviky, které jsem skutečně cvičil");
+  S.parts.forEach(function(p){if(gk(p)=="kardio")return;var ls=[];p.ex.forEach(function(x){var t=P.ks.filter(function(k){return(S.done[k]||{})[x.id]}).length;if(!t&&!x.top)return;var sc=anSec(x,p).map(function(k){var q=S.parts.find(function(z){return gk(z)==k});return q?q.name.toLowerCase():k});ls.push((x.top?"★ ":"")+x.name+" "+t+"×"+(sc.length?" (+"+sc.join(", ")+")":""))});
+   T(p.name+" ("+p.ex.length+" cviků v seznamu)",26,"#1a1c20",700);T(ls.length?ls.join("; "):"žádný cvik v období nezaškrtnut",24,"#4b5058",400,M+14);y+=8});
+  T("Údaj „n×“ = ve kolika týdnech z období byl cvik zaškrtnut; „(+partie)“ = cvik zatěžuje i tu partii.",22,"#6b7078",400);
+  var ev=stEvents().filter(function(e){return e.dl>0&&dAgo(e.d)<=60}).sort(function(a,b){return b.d-a.d});
+  H("Zlepšení vah za posledních 60 dní");
+  if(!ev.length)T("Žádné zaznamenané zlepšení.",30,"#6b7078",400);
+  ev.slice(0,14).forEach(function(e){R(e.x.name+" ("+e.p.name+")",nf(e.f)+" → "+nf(e.t)+" kg · "+fds(e.d),28,"#1a1c20","#2a9d5b",400)});
+  H("Zjištění aplikace");
+  if(!F2.length)T("Bez zjištění.",30,"#6b7078",400);
+  F2.forEach(function(f){var col=f.lv=="w"?"#e8590c":f.lv=="i"?"#2a8fbd":"#2a9d5b";if(!dry){cx.fillStyle=col;cx.beginPath();cx.arc(M+10,y+17,9,0,7);cx.fill()}T(f.t,30,"#1a1c20",700,M+34);T(f.d,26,"#4b5058",400,M+34);y+=10});
+  if(S.warm&&S.warm.trim()){H("Zahřátí (poznámky)");T(S.warm.trim().slice(0,260)+(S.warm.trim().length>260?" …":""),26,"#4b5058",400)}
+  y+=26;var by=y;
+  var pr="Pokyn pro Claude: Jsi zkušený silový trenér. Podle tohoto souhrnu zhodnoť (česky, stručně a konkrétně): 1) zda je kombinace partií a rozvrh týdne rozumný (regenerace, překryvy partií, pořadí), 2) vyváženost objemu, 3) co bych měl mírně změnit a co nechat. Dodržuj: nenavrhuj nové varianty strojů ani nové cviky, držím se stálých základních cviků ★. Vyšší počet cviků na partii nehodnoť jako chybu. Pokud vidíš cvik, který zatěžuje jinou partii ve stejný den, řekni, který z nich vynechat nebo přesunout.";
+  var pls=wrap(pr,26,400,CW-48);
+  if(!dry){cx.fillStyle="#fff3ea";cx.fillRect(M,by,CW,pls.length*35+40);cx.fillStyle="#e8590c";cx.fillRect(M,by,8,pls.length*35+40)}
+  y=by+20;T(pr,26,"#1a1c20",400,M+28,CW-48,35);y+=40;
+  return y+M-40}
+ var c0=document.createElement("canvas");c0.width=W;c0.height=10;var H0=run(c0.getContext("2d"),true);
+ var c=document.createElement("canvas");c.width=W;c.height=Math.ceil(H0);var cx=c.getContext("2d");
+ run(cx,false);
+ return new Promise(function(res,rej){c.toBlob(function(b){b?res(b):rej()},"image/png")})}
+
+function anSecUi(x){var p=curP(),g=gk(p),sc=anSec(x,p);var cs=S.parts.filter(function(q){return anCanon(q)&&gk(q)!=g});if(!cs.length)return"";
+ return'<div class="lb">Zatěžuje také <span style="text-transform:none">('+(Array.isArray(x.sec)?'nastaveno':'odhad aplikace')+')</span></div><div class="chips">'+cs.map(function(q){var on=sc.indexOf(gk(q))>-1;return'<button class="chip'+(on?' on':'')+'" data-a="xs" data-x="'+x.id+'" data-g="'+gk(q)+'">'+esc(q.name)+'</button>'}).join("")+'</div>'}
 function pgHtml(){
  if(V.pg=="stats")return statsHtml();
+ if(V.pg=="an")return anHtml();
  var h;
  if(V.pg=="warm"){
   h='<div class="top"><button class="bk" data-a="back2">← Domů</button><h2>🔥 Zahřátí</h2></div>';
@@ -457,7 +613,7 @@ function pgHtml(){
  if(V.pe)h+='<div class="row"><button data-a="pcp">⎘ Převzít z předchozího týdne</button></div>';
  return h}
 function render(){render0();navR()}
-function navR(){var T=[["home","🏠","Domů"],["plan","📅","Rozvrh"],["stats","📈","Statistiky"],["warm","🔥","Zahřátí"]],cur=V.pg||"home";document.getElementById("nav").innerHTML=T.map(function(t){return'<button data-a="nav" data-x="'+t[0]+'" class="'+(cur==t[0]?'on':'')+'"><span class="ni">'+t[1]+'</span><span class="nl">'+t[2]+'</span></button>'}).join("")}
+function navR(){var T=[["home","🏠","Domů"],["plan","📅","Rozvrh"],["stats","📈","Statistiky"],["an","🧠","Analýza"],["warm","🔥","Zahřátí"]],cur=V.pg||"home";document.getElementById("nav").innerHTML=T.map(function(t){return'<button data-a="nav" data-x="'+t[0]+'" class="'+(cur==t[0]?'on':'')+'"><span class="ni">'+t[1]+'</span><span class="nl">'+t[2]+'</span></button>'}).join("")}
 function render0(){
  if(V.pg){document.getElementById("app").innerHTML=pgHtml();return}
  var h="",p=curP();
@@ -494,7 +650,13 @@ document.addEventListener("click",function(ev){
  else if(a=="tg"){var x=fx(id);x.top=!x.top;p.ex=ordered(p)}
  else if(a=="nw"){var x=fx(id),v=prompt("Nová nejtěžší váha:",x.cur);if(!v)return;var nn=wNum(v);if(x.cur)x.w=(x.w?x.w+"\n":"")+x.cur+" (do "+new Date().toLocaleDateString("cs-CZ")+")";if(nn!=null){x.hist=x.hist||[];if(!x.hist.length&&wNum(x.cur)!=null)x.hist.push({d:null,w:wNum(x.cur)});x.hist.push({d:isoD(new Date()),w:nn})}x.cur=v}
  else if(a=="ck"){if(V.o<0&&V.ed!=id)return;var k=wk(V.o);S.done[k]=S.done[k]||{};var cb=(S.done[k][id]|0)^(+t.dataset.b||1);if(cb)S.done[k][id]=cb;else delete S.done[k][id]}
- else if(a=="nav"){V.hr=false;V.pe=false;V.po=0;V.sx=null;V.sfrom=null;if(id=="home"){V.pg=null;V.p=null;V.x=V.ed=null;V.r=V.s=false}else V.pg=id;scrollTo(0,0)}
+ else if(a=="nav"){V.asum=false;V.hr=false;V.pe=false;V.po=0;V.sx=null;V.sfrom=null;if(id=="home"){V.pg=null;V.p=null;V.x=V.ed=null;V.r=V.s=false}else V.pg=id;scrollTo(0,0)}
+ else if(a=="ansum"){V.asum=true;scrollTo(0,0);anMake()}
+ else if(a=="anback"){V.asum=false;scrollTo(0,0)}
+ else if(a=="ansh"){if(!V.ablob)return;var fl=anFile();if(navigator.canShare&&navigator.canShare({files:[fl]})){navigator.share({files:[fl],title:"Tréninkový souhrn"}).catch(function(){})}else{alert("Sdílení souborů tu není dostupné, použij Stáhnout.")}return}
+ else if(a=="ancp"){if(!V.ablob)return;try{navigator.clipboard.write([new ClipboardItem({"image/png":V.ablob})]).then(function(){t.textContent="✓ Zkopírováno"},function(){alert("Kopírování obrázku se nepodařilo, použij Sdílet nebo Stáhnout.")})}catch(e){alert("Kopírování obrázku tu není dostupné, použij Sdílet nebo Stáhnout.")}return}
+ else if(a=="andl"){if(!V.aurl)return;var dl=document.createElement("a");dl.href=V.aurl;dl.download="treninkovy-souhrn.png";document.body.appendChild(dl);dl.click();dl.remove();return}
+ else if(a=="xs"){var x=fx(id),pp=curP();if(!Array.isArray(x.sec))x.sec=anGuess(x,pp).slice();var gg=t.dataset.g,gi=x.sec.indexOf(gg);if(gi>-1)x.sec.splice(gi,1);else x.sec.push(gg)}
  else if(a=="pg"){V.pg=id;V.pe=false;V.po=0;V.sx=null;V.sfrom=null;scrollTo(0,0)}
  else if(a=="pt"){var arr=planFor(wk(V.po))[+t.dataset.d],pi=arr.indexOf(t.dataset.p);if(pi>-1)arr.splice(pi,1);else arr.push(t.dataset.p)}
  else if(a=="pmu"||a=="pmd"){var ar=planFor(wk(V.po))[+t.dataset.d],j=+t.dataset.j,k2=a=="pmu"?j-1:j+1,tmp=ar[j];ar[j]=ar[k2];ar[k2]=tmp}
@@ -535,7 +697,7 @@ document.getElementById("fj").onchange=function(){var inp=this,f=inp.files[0];if
 document.getElementById("fp").onchange=async function(){var p=curP(),f=this.files[0];if(!p||!f)return;p.icon=await shrink(f,240);this.value="";save();render()};
 document.getElementById("ov").onclick=function(){this.style.display="none"};
 document.addEventListener("change",function(ev){var t=ev.target,f=t.dataset.f;if(!f)return;
- if(f=="pname")curP().name=t.value;else if(f=="warm")S.warm=t.value;else if(f=="plan")S.plan[+t.dataset.d]=t.value;else{var xx=fx(t.dataset.x);xx[f]=t.value;if(f=="cur"){var nv=wNum(t.value);if(nv!=null&&xx.hist&&xx.hist.length)xx.hist[xx.hist.length-1].w=nv}}save()});
+ if(f=="pname")curP().name=t.value;else if(f=="warm")S.warm=t.value;else if(f=="goal")S.goal=t.value;else if(f=="plan")S.plan[+t.dataset.d]=t.value;else{var xx=fx(t.dataset.x);xx[f]=t.value;if(f=="cur"){var nv=wNum(t.value);if(nv!=null&&xx.hist&&xx.hist.length)xx.hist[xx.hist.length-1].w=nv}}save()});
 document.getElementById("fi").onchange=async function(){var x=fx(V.img);for(var i=0;i<this.files.length;i++)x.imgs.push(await shrink(this.files[i]));this.value="";save();render()};
 load().then(function(d){S=d&&d.parts?d:seed();mig();save();render()});
 if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
