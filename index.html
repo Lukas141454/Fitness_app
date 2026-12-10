@@ -155,6 +155,13 @@ a{color:var(--ac)}
 .vr{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:14px}.vr b{width:96px;flex:none;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vr .tr{flex:1;height:10px;background:var(--ln);border-radius:5px;overflow:hidden}.vr .tr i{display:block;height:100%;background:var(--ac);border-radius:5px}.vr span{width:44px;text-align:right;flex:none}
 .asm{padding:6px}.asm img{display:block;width:100%;border-radius:10px}
 .s1b{margin:10px 0 0}.s1i{margin-top:10px;padding:9px 12px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;font-size:15px}.s1f{margin-top:10px;padding:2px 12px 12px;background:var(--bg);border:1px solid var(--ln);border-radius:12px}
+.pr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.pr .chip{flex:none}
+.pxs{display:flex;gap:6px;flex-wrap:wrap}
+.pt2{width:56px;height:56px;border-radius:10px;object-fit:cover;display:block;border:1px solid var(--ln);background:var(--bg)}
+.pt2.ph{display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1.1;text-align:center;padding:3px;overflow:hidden;color:var(--mu);box-sizing:border-box}
+.pxb{padding:0;min-width:0;border:2px solid transparent;border-radius:13px;background:none;position:relative;flex:none;line-height:0}
+.pxb.on{border-color:var(--ac)}.pxb i{position:absolute;right:2px;top:2px;background:var(--ac);color:var(--ac2);border-radius:50%;width:18px;height:18px;font-size:12px;font-style:normal;line-height:18px;text-align:center}
+.pxp{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:6px}
 .dt{border-top:1px solid var(--ln);margin-top:12px;padding-top:2px}
 </style>
 </head>
@@ -238,7 +245,7 @@ var SEED=[
 ["Spiderman plank","",""]
 ]]
 ];
-var VER="v30";
+var VER="v31";
 var S,V={sp:"90",sm:"c",sf:null,sx:null,sn:20,sall:false,sfrom:null,s1:null,asum:false,aimg:null,aurl:null,ablob:null,aerr:null,po:0,pg:null,pe:false,hr:false,p:null,o:0,x:null,ed:null,r:false,s:false,img:null};
 var uid=function(){return Math.random().toString(36).slice(2,9)};
 function seed(){return{parts:SEED.map(function(p){return{id:uid(),name:p[0],ex:p[1].map(function(x){return{id:uid(),name:x[0],w:x[1],n:x[2],links:"",imgs:[]}})}}),sets:{}}}
@@ -247,7 +254,7 @@ function doneN(p){return p.ex.filter(function(x){return isDone(x.id)}).length}
 function bkDue(){var ref=Math.max(S.lastBackup||0,S.since||0);return Date.now()-ref>=14*864e5&&Date.now()>(S.snooze||0)}
 function bkBanner(){if(!bkDue())return"";return'<div class="card" style="border-color:var(--ac)"><b>💾 Čas na zálohu</b><div class="mu" style="margin-top:4px">'+(S.lastBackup?'Naposledy zálohováno '+new Date(S.lastBackup).toLocaleDateString("cs-CZ")+'.':'Zatím jsi nezálohoval.')+' Data jsou uložená jen v telefonu.</div><div class="row"><button class="p" data-a="exp">⬇ Zálohovat teď</button><button data-a="snz">Později</button></div></div>'}
 function ordered(p){return p.ex.filter(function(x){return x.top}).concat(p.ex.filter(function(x){return !x.top}))}
-function mig(){S.done=S.done||{};S.since=S.since||Date.now();S.warm=S.warm||"";S.plans=S.plans||{};if(!Array.isArray(S.plan))S.plan=["","","","","","",""];S.parts.forEach(function(p){p.ex=ordered(p)});S.parts.forEach(function(p){p.ex.forEach(function(x){if(x.cur===undefined){var m=(x.w||"").match(/\d+(?:,\d+)?/g)||[],mx=m.reduce(function(a,b){return Math.max(a,parseFloat(b.replace(",",".")))},0);x.cur=mx?String(mx).replace(".",",")+" kg":""}})});histMig()}
+function mig(){S.pex=S.pex||{};S.done=S.done||{};S.since=S.since||Date.now();S.warm=S.warm||"";S.plans=S.plans||{};if(!Array.isArray(S.plan))S.plan=["","","","","","",""];S.parts.forEach(function(p){p.ex=ordered(p)});S.parts.forEach(function(p){p.ex.forEach(function(x){if(x.cur===undefined){var m=(x.w||"").match(/\d+(?:,\d+)?/g)||[],mx=m.reduce(function(a,b){return Math.max(a,parseFloat(b.replace(",",".")))},0);x.cur=mx?String(mx).replace(".",",")+" kg":""}})});histMig()}
 function idb(){return new Promise(function(r,j){var q=indexedDB.open("fp",1);q.onupgradeneeded=function(){q.result.createObjectStore("s")};q.onsuccess=function(){r(q.result)};q.onerror=j})}
 async function load(){try{var d=await idb();return await new Promise(function(r){var q=d.transaction("s").objectStore("s").get("d");q.onsuccess=function(){r(q.result)};q.onerror=function(){r()}})}catch(e){try{return JSON.parse(localStorage.getItem("fp"))}catch(x){}}}
 async function save(){try{var d=await idb();d.transaction("s","readwrite").objectStore("s").put(S,"d")}catch(e){try{localStorage.setItem("fp",JSON.stringify(S))}catch(x){}}}
@@ -470,13 +477,13 @@ function anFind(){
   var nov=0;
   pl0.p.forEach(function(r,i){var ids=r.filter(pById);
    for(var ia=0;ia<ids.length;ia++)for(var ib=ia+1;ib<ids.length;ib++){var A=pById(ids[ia]),B=pById(ids[ib]);if(A==B)continue;
-    var e1=anCanon(B)?A.ex.filter(function(x){return anSec(x,A).indexOf(gk(B))>-1}):[],e2=anCanon(A)?B.ex.filter(function(x){return anSec(x,B).indexOf(gk(A))>-1}):[];
+    var e1=anCanon(B)?anEx(pl0.k,i,A).filter(function(x){return anSec(x,A).indexOf(gk(B))>-1}):[],e2=anCanon(A)?anEx(pl0.k,i,B).filter(function(x){return anSec(x,B).indexOf(gk(A))>-1}):[];
     if(!e1.length&&!e2.length)continue;nov++;
     var mild=(gk(A)=="zada"&&gk(B)=="biceps")||(gk(A)=="biceps"&&gk(B)=="zada");
     add(mild?"i":"w",DY[i]+": "+A.name+" + "+B.name,(e1.length?A.name+": "+anNames(e1)+" zatěžuje i partii "+B.name+".\n":"")+(e2.length?B.name+": "+anNames(e2)+" zatěžuje i partii "+A.name+".\n":"")+"Pořadí v plánu: "+ids.map(function(q){return pById(q).name}).join(" → ")+"."+(mild?" Běžná kombinace, jen ber v úvahu.":" Zvaž tyto cviky vynechat nebo přesunout na jiný den."))}});
   var nx=[];
   for(var i=0;i<6;i++){var ra=pl0.p[i].filter(pById),rb=pl0.p[i+1].filter(pById);
-   ra.forEach(function(a){rb.forEach(function(b){if(ra.indexOf(b)>-1||a==b)return;var A=pById(a),B=pById(b);if(!anCanon(B))return;var g=gk(B),ex=A.ex.filter(function(x){return anSec(x,A).indexOf(g)>-1});if(ex.length)nx.push(DY[i]+" → "+DY[i+1]+": "+A.name+" → "+B.name+" ("+ex.length+" "+pl(ex.length,"cvik","cviky","cviků")+")")})})}
+   ra.forEach(function(a){rb.forEach(function(b){if(ra.indexOf(b)>-1||a==b)return;var A=pById(a),B=pById(b);if(!anCanon(B))return;var g=gk(B),ex=anEx(pl0.k,i,A).filter(function(x){return anSec(x,A).indexOf(g)>-1});if(ex.length)nx.push(DY[i]+" → "+DY[i+1]+": "+A.name+" → "+B.name+" ("+ex.length+" "+pl(ex.length,"cvik","cviky","cviků")+")")})})}
   if(nx.length)add("i","Zatěžované partie hned další den",nx.slice(0,4).join("\n")+(nx.length>4?"\n…":"")+"\nTa partie tak nemá den na odpočinek.");
   if(!nov&&!nx.length)add("ok","Plán bez překryvů","V plánu na "+(pl0.o==0?"tento":pl0.o==1?"příští":"minulý")+" týden se partie nepřekrývají ani v rámci dne, ani hned po sobě.");
  }
@@ -592,6 +599,12 @@ function s1Ui(x){var a=x.s1h||[],l=a[a.length-1],pv=a[a.length-2],td=isoD(new Da
  if(V.s1==id)h+='<div class="s1f"><div class="lb">Váha 1. série</div><input id="s1w" inputmode="decimal" value="'+esc(l?l.w:"")+'" placeholder="např. 25"><div class="lb">Počet opakování</div><input id="s1r" inputmode="numeric" value="'+esc(l?l.r:"")+'" placeholder="např. 10"><div class="mu" style="margin-top:6px">Záznam se uloží s dnešním datem'+(l&&l.d==td?' a přepíše dnešní.':'.')+'</div><div class="row"><button class="p" data-a="s1ok" data-x="'+id+'">Uložit</button>'+(l?'<button class="d" data-a="s1del" data-x="'+id+'">Smazat poslední</button>':'')+'</div></div>';
  else if(l)h+='<div class="s1i"><b>1. série:</b> '+fmt(l)+' <span class="mu">· '+(l.d==td?'dnes':fds(pDt(l.d)))+'</span>'+(pv?'<div class="mu">předtím: '+fmt(pv)+' · '+fds(pDt(pv.d))+'</div>':'')+'</div>';
  return h}
+function pexGet(k,d,pid){var a=(((S.pex||{})[k]||{})[d+"_"+pid])||[],p=S.parts.find(function(q){return q.id==pid});return p?p.ex.filter(function(x){return a.indexOf(x.id)>-1}).map(function(x){return x.id}):[]}
+function pexSet(k,d,pid,a){S.pex=S.pex||{};S.pex[k]=S.pex[k]||{};if(a.length)S.pex[k][d+"_"+pid]=a;else delete S.pex[k][d+"_"+pid]}
+function pexTh(x){return x.imgs&&x.imgs[0]?'<img class="pt2" src="'+x.imgs[0]+'" alt="">':'<div class="pt2 ph">'+esc(x.name)+'</div>'}
+function pexThumbs(k,d,p){var ids=pexGet(k,d,p.id);return'<div class="pxs">'+ids.map(function(id){var x=p.ex.find(function(e){return e.id==id});return'<button class="pxb" data-a="opex" data-p="'+p.id+'" data-x="'+id+'">'+pexTh(x)+'</button>'}).join("")+'</div>'}
+function pexPick(k,d,p){var on=pexGet(k,d,p.id);if(!p.ex.length)return"";return'<div class="mu" style="font-size:12px;margin:0 0 3px 30px">Cviky pro tento den (klepni na výběr)</div><div class="pxp">'+p.ex.map(function(x){var o=on.indexOf(x.id)>-1;return'<button class="pxb'+(o?' on':'')+'" data-a="px" data-d="'+d+'" data-p="'+p.id+'" data-x="'+x.id+'">'+pexTh(x)+(o?'<i>✓</i>':'')+'</button>'}).join("")+'</div>'}
+function anEx(k,d,A){var s0=pexGet(k,d,A.id);return s0.length?A.ex.filter(function(x){return s0.indexOf(x.id)>-1}):A.ex}
 function pgHtml(){
  if(V.pg=="stats")return statsHtml();
  if(V.pg=="an")return anHtml();
@@ -611,10 +624,10 @@ function pgHtml(){
   var ids=P[i]=(P[i]||[]).filter(function(id){return S.parts.some(function(q){return q.id==id})}),body,date=new Date(m);date.setDate(date.getDate()+i);
   var sel=ids.map(function(id){return S.parts.find(function(q){return q.id==id})});
   if(V.pe){
-   body=sel.map(function(q,j){return'<div class="po"><span class="pn">'+(j+1)+'.</span><span class="pm">'+esc(q.name)+'</span><button data-a="pmu" data-d="'+i+'" data-j="'+j+'"'+(j==0?' disabled':'')+'>▲</button><button data-a="pmd" data-d="'+i+'" data-j="'+j+'"'+(j==sel.length-1?' disabled':'')+'>▼</button><button class="d" data-a="prm" data-d="'+i+'" data-j="'+j+'">✕</button></div>'}).join("");
+   body=sel.map(function(q,j){return'<div class="po"><span class="pn">'+(j+1)+'.</span><span class="pm">'+esc(q.name)+'</span><button data-a="pmu" data-d="'+i+'" data-j="'+j+'"'+(j==0?' disabled':'')+'>▲</button><button data-a="pmd" data-d="'+i+'" data-j="'+j+'"'+(j==sel.length-1?' disabled':'')+'>▼</button><button class="d" data-a="prm" data-d="'+i+'" data-j="'+j+'">✕</button></div>'+pexPick(k,i,q)}).join("");
    var rest=S.parts.filter(function(q){return ids.indexOf(q.id)<0});
    if(rest.length)body+='<div class="lb">Přidat</div><div class="chips">'+rest.map(function(q){return'<button class="chip" data-a="pt" data-d="'+i+'" data-p="'+q.id+'">+ '+esc(q.name)+'</button>'}).join("")+'</div>';
-  }else body=sel.length?'<div class="chips">'+sel.map(function(q,j){return'<button class="chip on" data-a="openp" data-p="'+q.id+'">'+(j+1)+'. '+esc(q.name)+'</button>'}).join("")+'</div>':'<div class="mu">volno</div>';
+  }else body=sel.length?(sel.some(function(q){return pexGet(k,i,q.id).length})?sel.map(function(q,j){return'<div class="pr"><button class="chip on" data-a="openp" data-p="'+q.id+'">'+(j+1)+'. '+esc(q.name)+'</button>'+pexThumbs(k,i,q)+'</div>'}).join(""):'<div class="chips">'+sel.map(function(q,j){return'<button class="chip on" data-a="openp" data-p="'+q.id+'">'+(j+1)+'. '+esc(q.name)+'</button>'}).join("")+'</div>'):'<div class="mu">volno</div>';
   var tdy=V.po==0&&i==td;
   return'<div class="card'+(tdy?' dn':'')+'"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><b>'+d+' <span class="mu">'+fd(date)+'</span></b>'+(tdy?'<span class="mu">dnes</span>':'')+'</div>'+body+'</div>'}).join("");
  if(V.pe)h+='<div class="row"><button data-a="pcp">⎘ Převzít z předchozího týdne</button></div>';
@@ -668,13 +681,15 @@ document.addEventListener("click",function(ev){
  else if(a=="andl"){if(!V.aurl)return;var dl=document.createElement("a");dl.href=V.aurl;dl.download="treninkovy-souhrn.png";document.body.appendChild(dl);dl.click();dl.remove();return}
  else if(a=="xs"){var x=fx(id),pp=curP();if(!Array.isArray(x.sec))x.sec=anGuess(x,pp).slice();var gg=t.dataset.g,gi=x.sec.indexOf(gg);if(gi>-1)x.sec.splice(gi,1);else x.sec.push(gg)}
  else if(a=="pg"){V.pg=id;V.pe=false;V.po=0;V.sx=null;V.sfrom=null;scrollTo(0,0)}
- else if(a=="pt"){var arr=planFor(wk(V.po))[+t.dataset.d],pi=arr.indexOf(t.dataset.p);if(pi>-1)arr.splice(pi,1);else arr.push(t.dataset.p)}
+ else if(a=="pt"){var arr=planFor(wk(V.po))[+t.dataset.d],pi=arr.indexOf(t.dataset.p);if(pi>-1){arr.splice(pi,1);pexSet(wk(V.po),+t.dataset.d,t.dataset.p,[])}else arr.push(t.dataset.p)}
+ else if(a=="px"){var pk=wk(V.po),pd=+t.dataset.d,pp2=t.dataset.p,pa=pexGet(pk,pd,pp2),pq=pa.indexOf(id);if(pq>-1)pa.splice(pq,1);else pa.push(id);pexSet(pk,pd,pp2,pa)}
+ else if(a=="opex"){V.pg=null;V.pe=false;V.p=t.dataset.p;V.x=id;V.ed=null;V.r=V.s=false;V.s1=null;scrollTo(0,0)}
  else if(a=="pmu"||a=="pmd"){var ar=planFor(wk(V.po))[+t.dataset.d],j=+t.dataset.j,k2=a=="pmu"?j-1:j+1,tmp=ar[j];ar[j]=ar[k2];ar[k2]=tmp}
- else if(a=="prm"){planFor(wk(V.po))[+t.dataset.d].splice(+t.dataset.j,1)}
+ else if(a=="prm"){var pr0=planFor(wk(V.po))[+t.dataset.d],rm=pr0.splice(+t.dataset.j,1)[0];pexSet(wk(V.po),+t.dataset.d,rm,[])}
  else if(a=="piadd"){document.getElementById("fp").click();return}
  else if(a=="pirm"){p.icon=null}
  else if(a=="ppw")V.po--;else if(a=="pnw")V.po++;else if(a=="pw0")V.po=0;
- else if(a=="pcp"){var cu0=planGet(wk(V.po)).some(function(r){return r.length});if(cu0&&!confirm("Přepsat plán tohoto týdne?"))return;S.plans[wk(V.po)]=JSON.parse(JSON.stringify(planGet(wk(V.po-1))))}
+ else if(a=="pcp"){var cu0=planGet(wk(V.po)).some(function(r){return r.length});if(cu0&&!confirm("Přepsat plán tohoto týdne?"))return;S.plans[wk(V.po)]=JSON.parse(JSON.stringify(planGet(wk(V.po-1))));S.pex=S.pex||{};S.pex[wk(V.po)]=JSON.parse(JSON.stringify(S.pex[wk(V.po-1)]||{}))}
  else if(a=="openp"){V.pg=null;V.pe=false;V.p=t.dataset.p;V.x=V.ed=null;V.r=V.s=false;scrollTo(0,0)}
  else if(a=="back2"){V.pg=null;V.pe=false;V.sx=null;V.sfrom=null}
  else if(a=="stp"){V.sp=t.dataset.v;V.sn=20}
