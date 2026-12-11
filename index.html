@@ -155,7 +155,7 @@ a{color:var(--ac)}
 .vr{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:14px}.vr b{width:96px;flex:none;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vr .tr{flex:1;height:10px;background:var(--ln);border-radius:5px;overflow:hidden}.vr .tr i{display:block;height:100%;background:var(--ac);border-radius:5px}.vr span{width:44px;text-align:right;flex:none}
 .asm{padding:6px}.asm img{display:block;width:100%;border-radius:10px}
 .s1b{margin:10px 0 0}.s1i{margin-top:10px;padding:9px 12px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;font-size:15px}.s1f{margin-top:10px;padding:2px 12px 12px;background:var(--bg);border:1px solid var(--ln);border-radius:12px}
-.pr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.pr .chip{flex:none}
+.pr{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;margin-bottom:8px}.pr .chip{flex:none;box-sizing:border-box;width:112px;padding-left:6px;padding-right:6px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pxs{flex-wrap:nowrap}
 .pxs{display:flex;gap:6px;flex-wrap:wrap}
 .pt2{width:56px;height:56px;border-radius:10px;object-fit:cover;display:block;border:1px solid var(--ln);background:var(--bg)}
 .pt2.ph{display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1.1;text-align:center;padding:3px;overflow:hidden;color:var(--mu);box-sizing:border-box}
@@ -245,8 +245,8 @@ var SEED=[
 ["Spiderman plank","",""]
 ]]
 ];
-var VER="v31";
-var S,V={sp:"90",sm:"c",sf:null,sx:null,sn:20,sall:false,sfrom:null,s1:null,asum:false,aimg:null,aurl:null,ablob:null,aerr:null,po:0,pg:null,pe:false,hr:false,p:null,o:0,x:null,ed:null,r:false,s:false,img:null};
+var VER="v33";
+var S,V={sp:"90",sm:"c",sf:null,sx:null,sn:20,sall:false,sfrom:null,s1:null,nw:null,asum:false,aimg:null,aurl:null,ablob:null,aerr:null,po:0,pg:null,pe:false,hr:false,p:null,o:0,x:null,ed:null,r:false,s:false,img:null};
 var uid=function(){return Math.random().toString(36).slice(2,9)};
 function seed(){return{parts:SEED.map(function(p){return{id:uid(),name:p[0],ex:p[1].map(function(x){return{id:uid(),name:x[0],w:x[1],n:x[2],links:"",imgs:[]}})}}),sets:{}}}
 function isDone(id){return((S.done[wk(V.o)]||{})[id])}
@@ -595,8 +595,9 @@ function anSecUi(x){var p=curP(),g=gk(p),sc=anSec(x,p);var cs=S.parts.filter(fun
  return'<div class="lb">Zatěžuje také <span style="text-transform:none">('+(Array.isArray(x.sec)?'nastaveno':'odhad aplikace')+')</span></div><div class="chips">'+cs.map(function(q){var on=sc.indexOf(gk(q))>-1;return'<button class="chip'+(on?' on':'')+'" data-a="xs" data-x="'+x.id+'" data-g="'+gk(q)+'">'+esc(q.name)+'</button>'}).join("")+'</div>'}
 function s1w(w){w=String(w==null?"":w);return/^[\d.,]+$/.test(w)?w+" kg":w}
 function s1Ui(x){var a=x.s1h||[],l=a[a.length-1],pv=a[a.length-2],td=isoD(new Date()),id=x.id,fmt=function(e){return esc(s1w(e.w))+' × '+esc(e.r)+' opak.'};
- var h='<div class="row s1b"><button class="p" data-a="nw" data-x="'+id+'">⬆ Nová váha</button><button data-a="s1" data-x="'+id+'">'+(V.s1==id?'✕ Zavřít':(l?'✎':'＋')+' 1. série')+'</button></div>';
- if(V.s1==id)h+='<div class="s1f"><div class="lb">Váha 1. série</div><input id="s1w" inputmode="decimal" value="'+esc(l?l.w:"")+'" placeholder="např. 25"><div class="lb">Počet opakování</div><input id="s1r" inputmode="numeric" value="'+esc(l?l.r:"")+'" placeholder="např. 10"><div class="mu" style="margin-top:6px">Záznam se uloží s dnešním datem'+(l&&l.d==td?' a přepíše dnešní.':'.')+'</div><div class="row"><button class="p" data-a="s1ok" data-x="'+id+'">Uložit</button>'+(l?'<button class="d" data-a="s1del" data-x="'+id+'">Smazat poslední</button>':'')+'</div></div>';
+ var h='<div class="row s1b"><button class="p" data-a="nw" data-x="'+id+'">'+(V.nw==id?'✕ Zavřít':'⬆ Nová váha')+'</button><button data-a="s1" data-x="'+id+'">'+(V.s1==id?'✕ Zavřít':(l?'✎':'＋')+' 1. série')+'</button></div>';
+ if(V.nw==id)h+='<div class="s1f"><div class="lb">Nová nejtěžší váha (kg)</div><input id="nwv" inputmode="decimal" value="" placeholder="'+(wNum(x.cur)!=null?'nyní '+esc(String(wNum(x.cur)).replace(".",",")):'např. 30')+'"><div class="mu" style="margin-top:6px">'+(x.cur?'Dosavadní váha '+esc(x.cur)+' se uloží do starších vah.':'')+'</div><div class="row"><button class="p" data-a="nwok" data-x="'+id+'">Uložit</button></div></div>';
+ if(V.s1==id)h+='<div class="s1f"><div class="lb">Váha 1. série (kg)</div><input id="s1w" inputmode="decimal" value="'+esc(l?l.w:"")+'" placeholder="např. 25"><div class="lb">Počet opakování</div><input id="s1r" inputmode="numeric" value="'+esc(l?l.r:"")+'" placeholder="např. 10"><div class="mu" style="margin-top:6px">Záznam se uloží s dnešním datem'+(l&&l.d==td?' a přepíše dnešní.':'.')+'</div><div class="row"><button class="p" data-a="s1ok" data-x="'+id+'">Uložit</button>'+(l?'<button class="d" data-a="s1del" data-x="'+id+'">Smazat poslední</button>':'')+'</div></div>';
  else if(l)h+='<div class="s1i"><b>1. série:</b> '+fmt(l)+' <span class="mu">· '+(l.d==td?'dnes':fds(pDt(l.d)))+'</span>'+(pv?'<div class="mu">předtím: '+fmt(pv)+' · '+fds(pDt(pv.d))+'</div>':'')+'</div>';
  return h}
 function pexGet(k,d,pid){var a=(((S.pex||{})[k]||{})[d+"_"+pid])||[],p=S.parts.find(function(q){return q.id==pid});return p?p.ex.filter(function(x){return a.indexOf(x.id)>-1}).map(function(x){return x.id}):[]}
@@ -662,8 +663,8 @@ document.addEventListener("click",function(ev){
  var t=ev.target.closest("[data-a]");if(!t)return;var a=t.dataset.a,p=curP(),id=t.dataset.x;
  if(a=="open"){V.p=t.dataset.p;V.x=V.ed=null;V.r=V.s=false;scrollTo(0,0)}
  else if(a=="back"){V.p=null;V.x=V.ed=null;V.r=V.s=false}
- else if(a=="tog"){V.x=V.x==id?null:id;V.ed=null;V.s1=null}
- else if(a=="s1"){V.s1=V.s1==id?null:id}
+ else if(a=="tog"){V.x=V.x==id?null:id;V.ed=null;V.s1=null;V.nw=null}
+ else if(a=="s1"){V.s1=V.s1==id?null:id;V.nw=null}
  else if(a=="s1ok"){var x=fx(id),w1=document.getElementById("s1w").value.trim(),r1v=document.getElementById("s1r").value.trim();if(w1||r1v){x.s1h=x.s1h||[];var td1=isoD(new Date()),en={d:td1,w:w1,r:r1v},lt=x.s1h[x.s1h.length-1];if(lt&&lt.d==td1)x.s1h[x.s1h.length-1]=en;else x.s1h.push(en)}V.s1=null}
  else if(a=="s1del"){if(!confirm("Smazat poslední záznam 1. série?"))return;var x=fx(id);(x.s1h||[]).pop();V.s1=null}
  else if(a=="ed")V.ed=id;else if(a=="done")V.ed=null;
@@ -671,7 +672,8 @@ document.addEventListener("click",function(ev){
  else if(a=="pset")V.s=!V.s;
  else if(a=="up"||a=="down"||a=="top"){var i=p.ex.findIndex(function(x){return x.id==id}),x=p.ex.splice(i,1)[0],gs=x.top?0:p.ex.filter(function(y){return y.top}).length;p.ex.splice(a=="top"?gs:a=="up"?i-1:i+1,0,x)}
  else if(a=="tg"){var x=fx(id);x.top=!x.top;p.ex=ordered(p)}
- else if(a=="nw"){var x=fx(id),v=prompt("Nová nejtěžší váha:",x.cur);if(!v)return;var nn=wNum(v);if(x.cur)x.w=(x.w?x.w+"\n":"")+x.cur+" (do "+new Date().toLocaleDateString("cs-CZ")+")";if(nn!=null){x.hist=x.hist||[];if(!x.hist.length&&wNum(x.cur)!=null)x.hist.push({d:null,w:wNum(x.cur)});x.hist.push({d:isoD(new Date()),w:nn})}x.cur=v}
+ else if(a=="nw"){V.nw=V.nw==id?null:id;V.s1=null}
+ else if(a=="nwok"){var x=fx(id),v=document.getElementById("nwv").value.trim().replace(/\./g,",");if(!v){V.nw=null;return render()}if(/^[\d,]+$/.test(v))v+=" kg";var nn=wNum(v);if(nn!=null&&nn==wNum(x.cur)){V.nw=null;return render()}V.nw=null;if(x.cur)x.w=(x.w?x.w+"\n":"")+x.cur+" (do "+new Date().toLocaleDateString("cs-CZ")+")";if(nn!=null){x.hist=x.hist||[];if(!x.hist.length&&wNum(x.cur)!=null)x.hist.push({d:null,w:wNum(x.cur)});x.hist.push({d:isoD(new Date()),w:nn})}x.cur=v}
  else if(a=="ck"){if(V.o<0&&V.ed!=id)return;var k=wk(V.o);S.done[k]=S.done[k]||{};var cb=(S.done[k][id]|0)^(+t.dataset.b||1);if(cb)S.done[k][id]=cb;else delete S.done[k][id]}
  else if(a=="nav"){V.asum=false;V.hr=false;V.pe=false;V.po=0;V.sx=null;V.sfrom=null;if(id=="home"){V.pg=null;V.p=null;V.x=V.ed=null;V.r=V.s=false}else V.pg=id;scrollTo(0,0)}
  else if(a=="ansum"){V.asum=true;scrollTo(0,0);anMake()}
