@@ -245,14 +245,17 @@ var SEED=[
 ["Spiderman plank","",""]
 ]]
 ];
-var VER="v34";
+var VER="v35";
 var S,V={sp:"90",sm:"c",sf:null,sx:null,sn:20,sall:false,sfrom:null,s1:null,nw:null,asum:false,aimg:null,aurl:null,ablob:null,aerr:null,po:0,pg:null,pe:false,hr:false,p:null,o:0,x:null,ed:null,r:false,s:false,img:null};
 var uid=function(){return Math.random().toString(36).slice(2,9)};
 function seed(){return{parts:SEED.map(function(p){return{id:uid(),name:p[0],ex:p[1].map(function(x){return{id:uid(),name:x[0],w:x[1],n:x[2],links:"",imgs:[]}})}}),sets:{}}}
 function isDone(id){return((S.done[wk(V.o)]||{})[id])}
 function doneN(p){return p.ex.filter(function(x){return isDone(x.id)}).length}
-function bkDue(){var ref=Math.max(S.lastBackup||0,S.since||0);return Date.now()-ref>=14*864e5&&Date.now()>(S.snooze||0)}
-function bkBanner(){if(!bkDue())return"";return'<div class="card" style="border-color:var(--ac)"><b>💾 Čas na zálohu</b><div class="mu" style="margin-top:4px">'+(S.lastBackup?'Naposledy zálohováno '+new Date(S.lastBackup).toLocaleDateString("cs-CZ")+'.':'Zatím jsi nezálohoval.')+' Data jsou uložená jen v telefonu.</div><div class="row"><button class="p" data-a="exp">⬇ Zálohovat teď</button><button data-a="snz">Později</button></div></div>'}
+function bkDue(){var ref=Math.max(S.lastBackup||0,S.since||0);return Date.now()-ref>=3*864e5&&Date.now()>(S.snooze||0)}
+function bkDays(n){return n+(n<5?" dny":" dní")}
+function bkBanner(){if(!bkDue())return"";var n=Math.floor((Date.now()-(S.lastBackup||S.since||0))/864e5);return'<div class="card" style="border-color:var(--ac)"><b>💾 '+(S.lastBackup?'Poslední záloha před '+bkDays(n)+' – Zálohovat':'Zatím jsi nezálohoval – Zálohovat')+'</b><div class="mu" style="margin-top:4px">Data jsou uložená jen v telefonu. Záloha jedním klepnutím: pošli ji na Disk, e-mailem nebo přes WhatsApp.</div><div class="row"><button class="p" data-a="bks">📤 Zálohovat</button><button data-a="snz">Později</button></div></div>'}
+function bkDl(){S.lastBackup=Date.now();var bl=new Blob([JSON.stringify(S)],{type:"application/json"}),an=document.createElement("a");an.href=URL.createObjectURL(bl);an.download="fitness-zaloha-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(an);an.click();setTimeout(function(){URL.revokeObjectURL(an.href);an.remove()},1500);save();render();}
+function bkFile(){return new File([JSON.stringify(S)],"fitness-zaloha-"+new Date().toISOString().slice(0,10)+".json",{type:"application/json"})}
 function ordered(p){return p.ex.filter(function(x){return x.top}).concat(p.ex.filter(function(x){return !x.top}))}
 function mig(){S.pex=S.pex||{};S.done=S.done||{};S.since=S.since||Date.now();S.warm=S.warm||"";S.plans=S.plans||{};if(!Array.isArray(S.plan))S.plan=["","","","","","",""];S.parts.forEach(function(p){p.ex=ordered(p)});S.parts.forEach(function(p){p.ex.forEach(function(x){if(x.cur===undefined){var m=(x.w||"").match(/\d+(?:,\d+)?/g)||[],mx=m.reduce(function(a,b){return Math.max(a,parseFloat(b.replace(",",".")))},0);x.cur=mx?String(mx).replace(".",",")+" kg":""}})});histMig()}
 function idb(){return new Promise(function(r,j){var q=indexedDB.open("fp",1);q.onupgradeneeded=function(){q.result.createObjectStore("s")};q.onsuccess=function(){r(q.result)};q.onerror=j})}
@@ -704,6 +707,7 @@ document.addEventListener("click",function(ev){
  else if(a=="stex"){V.pg="stats";V.sx=id;V.sfrom="p";scrollTo(0,0)}
  else if(a=="stopen"){var oo=exMap().filter(function(e){return e.x.id==id})[0];if(oo){V.pg=null;V.p=oo.p.id;V.x=id;V.ed=null;V.r=V.s=false;V.sx=null;V.sfrom=null;scrollTo(0,0)}}
  else if(a=="pedit")V.pe=true;else if(a=="pdone")V.pe=false;
+ else if(a=="bks"){var bf=bkFile();if(navigator.canShare&&navigator.canShare({files:[bf]})){navigator.share({files:[bf],title:"Záloha fitness plánu"}).then(function(){S.lastBackup=Date.now();save();render()}).catch(function(){});return}else{bkDl();return}}
  else if(a=="snz")S.snooze=Date.now()+864e5
  else if(a=="hrd")V.hr=!V.hr
  else if(a=="pmv"){var i=S.parts.findIndex(function(q){return q.id==id}),j=i+ +t.dataset.d;if(j<0||j>=S.parts.length)return;var q=S.parts.splice(i,1)[0];S.parts.splice(j,0,q)}
@@ -717,7 +721,7 @@ document.addEventListener("click",function(ev){
  else if(a=="addimg"){V.img=id;document.getElementById("fi").click();return}
  else if(a=="rmimg"){fx(id).imgs.splice(+t.dataset.i,1)}
  else if(a=="zoom"){var o=document.getElementById("ov");o.firstChild.src=fx(id).imgs[+t.dataset.s];o.style.display="flex";return}
- else if(a=="exp"){S.lastBackup=Date.now();var bl=new Blob([JSON.stringify(S)],{type:"application/json"}),an=document.createElement("a");an.href=URL.createObjectURL(bl);an.download="fitness-zaloha-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(an);an.click();setTimeout(function(){URL.revokeObjectURL(an.href);an.remove()},1500);save();render();return}
+ else if(a=="exp"){bkDl();return}
  else if(a=="imp"){document.getElementById("fj").click();return}
  save();render()});
 document.getElementById("fj").onchange=function(){var inp=this,f=inp.files[0];if(!f)return;f.text().then(function(t){try{var d=JSON.parse(t);if(d.kind=="plan"&&d.plans){var ks=Object.keys(d.plans).sort();if(!confirm("Načíst plán na "+ks.length+" týdnů ("+ks[0]+" až "+ks[ks.length-1]+")? Záznamy cvičení zůstanou, přepíše se jen rozvrh těchto týdnů."))return;S.plans=S.plans||{};S.pex=S.pex||{};ks.forEach(function(k){S.plans[k]=d.plans[k];if(d.pex&&d.pex[k])S.pex[k]=d.pex[k];else delete S.pex[k]});save();inp.value="";render();return}if(!d.parts||!Array.isArray(d.parts))throw 0;if(!confirm("Načíst zálohu ("+d.parts.length+" partií)? Současná data se přepíšou."))return;S=d;mig();S.lastBackup=Date.now();S.snooze=0;save();V.p=null;V.x=V.ed=null;render()}catch(e){alert("Soubor není platná záloha.")}inp.value=""})};
