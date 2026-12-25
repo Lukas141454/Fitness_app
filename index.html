@@ -66,8 +66,8 @@ a{color:var(--ac)}
 .rw{gap:8px;align-items:stretch}
 .th{width:auto;flex:1 1 0;min-width:0;height:112px}.th.ph{opacity:.5;font-size:26px}
 .th.nmx{flex:2 1 0;justify-content:flex-start;padding:10px;font-weight:600;font-size:16px;text-align:left;line-height:1.25}
-.rc{width:74px;flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between}
-.rb{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.rc{width:86px;flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between}
+.rb{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.sc{display:flex;align-items:center;gap:2px}.sc button{width:26px;height:26px;padding:0;border-radius:8px;font-size:17px;line-height:1}.sc button[disabled]{opacity:.35}.rc.o .sc{display:none}.sc span{min-width:22px;text-align:center;font-weight:800;font-size:16px}.wt .st{font-size:13px;margin-right:3px}
 .rw .wt{font-size:18px;margin:0;text-align:right;line-height:1.1;word-break:break-word}
 .ck{position:static;width:38px;height:38px;font-size:22px;border-radius:10px}
 .st{position:static;font-size:17px}
@@ -245,7 +245,7 @@ var SEED=[
 ["Spiderman plank","",""]
 ]]
 ];
-var VER="v37";
+var VER="v38";
 var S,V={sp:"90",sm:"c",sf:null,sx:null,sn:20,sall:false,sfrom:null,s1:null,nw:null,asum:false,aimg:null,aurl:null,ablob:null,aerr:null,po:0,pg:null,pe:false,hr:false,p:null,o:0,x:null,ed:null,r:false,s:false,img:null};
 var uid=function(){return Math.random().toString(36).slice(2,9)};
 function seed(){return{parts:SEED.map(function(p){return{id:uid(),name:p[0],ex:p[1].map(function(x){return{id:uid(),name:x[0],w:x[1],n:x[2],links:"",imgs:[]}})}}),sets:{}}}
@@ -257,12 +257,16 @@ function bkBanner(){if(!bkDue())return"";var n=Math.floor((Date.now()-(S.lastBac
 function bkDl(){S.lastBackup=Date.now();var bl=new Blob([JSON.stringify(S)],{type:"application/json"}),an=document.createElement("a");an.href=URL.createObjectURL(bl);an.download="fitness-zaloha-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(an);an.click();setTimeout(function(){URL.revokeObjectURL(an.href);an.remove()},1500);save();render();}
 function bkFile(){return new File([JSON.stringify(S)],"fitness-zaloha-"+new Date().toISOString().slice(0,10)+".json",{type:"application/json"})}
 function ordered(p){return p.ex.filter(function(x){return x.top}).concat(p.ex.filter(function(x){return !x.top}))}
-function mig(){S.pex=S.pex||{};S.done=S.done||{};S.since=S.since||Date.now();S.warm=S.warm||"";S.plans=S.plans||{};if(!Array.isArray(S.plan))S.plan=["","","","","","",""];S.parts.forEach(function(p){p.ex=ordered(p)});S.parts.forEach(function(p){p.ex.forEach(function(x){if(x.cur===undefined){var m=(x.w||"").match(/\d+(?:,\d+)?/g)||[],mx=m.reduce(function(a,b){return Math.max(a,parseFloat(b.replace(",",".")))},0);x.cur=mx?String(mx).replace(".",",")+" kg":""}})});histMig()}
+function mig(){S.xs=S.xs||{};S.pex=S.pex||{};S.done=S.done||{};S.since=S.since||Date.now();S.warm=S.warm||"";S.plans=S.plans||{};if(!Array.isArray(S.plan))S.plan=["","","","","","",""];S.parts.forEach(function(p){p.ex=ordered(p)});S.parts.forEach(function(p){p.ex.forEach(function(x){if(x.cur===undefined){var m=(x.w||"").match(/\d+(?:,\d+)?/g)||[],mx=m.reduce(function(a,b){return Math.max(a,parseFloat(b.replace(",",".")))},0);x.cur=mx?String(mx).replace(".",",")+" kg":""}})});histMig()}
 function idb(){return new Promise(function(r,j){var q=indexedDB.open("fp",1);q.onupgradeneeded=function(){q.result.createObjectStore("s")};q.onsuccess=function(){r(q.result)};q.onerror=j})}
 async function load(){try{var d=await idb();return await new Promise(function(r){var q=d.transaction("s").objectStore("s").get("d");q.onsuccess=function(){r(q.result)};q.onerror=function(){r()}})}catch(e){try{return JSON.parse(localStorage.getItem("fp"))}catch(x){}}}
 async function save(){try{var d=await idb();d.transaction("s","readwrite").objectStore("s").put(S,"d")}catch(e){try{localStorage.setItem("fp",JSON.stringify(S))}catch(x){}}}
 function wk(o){var d=new Date();d.setDate(d.getDate()+7*o);d=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var n=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-n);var y=new Date(Date.UTC(d.getUTCFullYear(),0,1));return d.getUTCFullYear()+"-"+String(Math.ceil(((d-y)/864e5+1)/7)).padStart(2,"0")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function xcnt(id){return((S.xs[wk(V.o)]||{})[id])||0}
+function xsum(p){return p.ex.reduce(function(a,x){return a+xcnt(x.id)},0)}
+function xLocked(id){return V.o<0&&!V.pu&&V.ed!=id}
+function xset(p,id,d){var k=wk(V.o);S.xs[k]=S.xs[k]||{};S.xs[k][id]=Math.max(0,xcnt(id)+d);if(!S.xs[k][id])delete S.xs[k][id];S.sets[k]=S.sets[k]||{};S.sets[k][p.id]=xsum(p)}
 function cnt(pid){return((S.sets[wk(V.o)]||{})[pid])||0}
 function wkRange(o){var d=new Date();d.setDate(d.getDate()+7*o);var n=d.getDay()||7;d.setDate(d.getDate()-n+1);var e=new Date(d);e.setDate(e.getDate()+6);return fd(d)+" – "+fd(e)}
 function wkLabel(){return V.o==0?"Tento týden":V.o==-1?"Minulý týden":V.o==1?"Příští týden":"Týden "+(+wk(V.o).split("-")[1])}
@@ -275,11 +279,12 @@ var dv=isDone(x.id)|0,ro=V.o<0&&V.ed!=x.id&&!V.pu,ck=V.r?'':'<div class="cks">'+
 star=x.top?'<span class="st">★</span>':'<span></span>';
 var mv=V.r?'<div class="mv"><button data-a="top" data-x="'+x.id+'"'+(cu?'':' disabled')+'>⤒</button><button data-a="up" data-x="'+x.id+'"'+(cu?'':' disabled')+'>▲</button><button data-a="down" data-x="'+x.id+'"'+(cd?'':' disabled')+'>▼</button></div>':'';
 var op=V.x==x.id&&!V.r,left=op?'<div class="oname">'+esc(x.name)+'</div>':(x.imgs.length?slot(0)+slot(1):'<div class="th nmx">'+esc(x.name)+'</div>');
-var rc=V.r?mv:'<div class="rc'+(op?' o':'')+'">'+star+'<div class="rb"><div class="wt">'+(x.cur?esc(x.cur):'–')+'</div>'+ck+'</div></div>';
+var xl=xLocked(x.id),sc=V.r?'':'<div class="sc"><button data-a="xm" data-x="'+x.id+'"'+(xl||!xcnt(x.id)?' disabled':'')+'>−</button><span>'+xcnt(x.id)+'</span><button data-a="xp" data-x="'+x.id+'"'+(xl?' disabled':'')+'>+</button></div>';
+var rc=V.r?mv:'<div class="rc'+(op?' o':'')+'"><div class="rb">'+sc+'<div class="wt">'+(x.top?'<span class="st">★</span>':'')+(x.cur?esc(x.cur):'–')+'</div>'+ck+'</div></div>';
 var h='<div class="card'+(dv&1?' dn':'')+(dv&2?' dn2':'')+(op?' op':'')+'"><div class="rw"'+(V.r?'':' data-a="tog" data-x="'+x.id+'"')+'>'+left+rc+'</div>';
  if(V.x==x.id&&!V.r){
   if(V.ed==x.id){
-   h+='<div class="dt">'+(V.o<0?'<div class="mu" style="margin-top:8px">Minulý týden: zaškrtávátko nahoře jde měnit po klepnutí na „Upravit minulý týden“ nebo tady v úpravách.</div>':'')+'<div class="lb">Název</div><input data-f="name" data-x="'+x.id+'" value="'+esc(x.name)+'"><div class="row"><button data-a="tg" data-x="'+x.id+'" class="'+(x.top?'p':'')+'">'+(x.top?'★ Top cvik':'☆ Označit jako top cvik')+'</button></div>'+anSecUi(x)+'<div class="lb">Aktuální (nejtěžší) váha</div><input data-f="cur" data-x="'+x.id+'" value="'+esc(x.cur)+'"><div class="lb">Poznámky</div><textarea data-f="n" data-x="'+x.id+'">'+esc(x.n)+'</textarea><div class="lb">Starší váhy</div><textarea data-f="w" data-x="'+x.id+'">'+esc(x.w)+'</textarea><div class="lb">Odkazy na videa (jeden na řádek)</div><textarea data-f="links" data-x="'+x.id+'">'+esc(x.links)+'</textarea><div class="lb">Obrázky (první dva se ukazují v seznamu)</div>'+imgs(x,true)+'<div class="row"><button data-a="addimg" data-x="'+x.id+'">+ Obrázek</button><button class="d" data-a="delex" data-x="'+x.id+'">Smazat cvik</button><button class="p" data-a="done">Hotovo</button></div></div>';
+   h+='<div class="dt">'+(V.o<0?'<div class="mu" style="margin-top:8px">Minulý týden: zaškrtávátko nahoře je zamčené. Odemkneš ho dole na úvodní stránce („Úpravy minulých týdnů“) nebo tady v úpravách cviku.</div>':'')+'<div class="lb">Název</div><input data-f="name" data-x="'+x.id+'" value="'+esc(x.name)+'"><div class="row"><button data-a="tg" data-x="'+x.id+'" class="'+(x.top?'p':'')+'">'+(x.top?'★ Top cvik':'☆ Označit jako top cvik')+'</button></div>'+anSecUi(x)+'<div class="lb">Aktuální (nejtěžší) váha</div><input data-f="cur" data-x="'+x.id+'" value="'+esc(x.cur)+'"><div class="lb">Poznámky</div><textarea data-f="n" data-x="'+x.id+'">'+esc(x.n)+'</textarea><div class="lb">Starší váhy</div><textarea data-f="w" data-x="'+x.id+'">'+esc(x.w)+'</textarea><div class="lb">Odkazy na videa (jeden na řádek)</div><textarea data-f="links" data-x="'+x.id+'">'+esc(x.links)+'</textarea><div class="lb">Obrázky (první dva se ukazují v seznamu)</div>'+imgs(x,true)+'<div class="row"><button data-a="addimg" data-x="'+x.id+'">+ Obrázek</button><button class="d" data-a="delex" data-x="'+x.id+'">Smazat cvik</button><button class="p" data-a="done">Hotovo</button></div></div>';
   }else{
    h+='<div class="dt">'+s1Ui(x)+(x.imgs.length?'<div class="big">'+x.imgs.map(function(u,i){return'<img src="'+u+'" data-a="zoom" data-x="'+x.id+'" data-s="'+i+'" alt="">'}).join("")+'</div>':'')+(x.n?'<div class="lb">Poznámky</div><div class="tx">'+esc(x.n)+'</div>':'')+(x.w?'<div class="lb">Starší váhy</div><div class="tx">'+esc(x.w)+'</div>':'')+''+''+'<div class="row">'+lnk(x.links)+'<button data-a="ed" data-x="'+x.id+'">✎ Upravit</button><button data-a="stex" data-x="'+x.id+'">📈 Průběh</button></div></div>';
   }
@@ -599,7 +604,7 @@ function anSecUi(x){var p=curP(),g=gk(p),sc=anSec(x,p);var cs=S.parts.filter(fun
  return'<div class="lb">Zatěžuje také <span style="text-transform:none">('+(Array.isArray(x.sec)?'nastaveno':'odhad aplikace')+')</span></div><div class="chips">'+cs.map(function(q){var on=sc.indexOf(gk(q))>-1;return'<button class="chip'+(on?' on':'')+'" data-a="xs" data-x="'+x.id+'" data-g="'+gk(q)+'">'+esc(q.name)+'</button>'}).join("")+'</div>'}
 function s1w(w){w=String(w==null?"":w);return/^[\d.,]+$/.test(w)?w+" kg":w}
 function s1Ui(x){var a=x.s1h||[],l=a[a.length-1],pv=a[a.length-2],td=isoD(new Date()),id=x.id,fmt=function(e){return esc(s1w(e.w))+' × '+esc(e.r)+' opak.'};
- var h='<div class="row s1b"><button class="p" data-a="nw" data-x="'+id+'">'+(V.nw==id?'✕ Zavřít':'⬆ Nová váha')+'</button><button data-a="s1" data-x="'+id+'">'+(V.s1==id?'✕ Zavřít':(l?'✎':'＋')+' 1. série')+'</button></div>';
+ var xl=xLocked(id),h='<div class="row" style="align-items:center;justify-content:space-between"><span class="mu">Série ('+wkLabel().toLowerCase()+')</span><div class="sc"><button data-a="xm" data-x="'+id+'"'+(xl||!xcnt(id)?' disabled':'')+'>−</button><span>'+xcnt(id)+'</span><button data-a="xp" data-x="'+id+'"'+(xl?' disabled':'')+'>+</button></div></div><div class="row s1b"><button class="p" data-a="nw" data-x="'+id+'">'+(V.nw==id?'✕ Zavřít':'⬆ Nová váha')+'</button><button data-a="s1" data-x="'+id+'">'+(V.s1==id?'✕ Zavřít':(l?'✎':'＋')+' 1. série')+'</button></div>';
  if(V.nw==id)h+='<div class="s1f"><div class="lb">Nová nejtěžší váha (kg)</div><input id="nwv" inputmode="decimal" value="" placeholder="'+(wNum(x.cur)!=null?'nyní '+esc(String(wNum(x.cur)).replace(".",",")):'např. 30')+'"><div class="mu" style="margin-top:6px">'+(x.cur?'Dosavadní váha '+esc(x.cur)+' se uloží do starších vah.':'')+'</div><div class="row"><button class="p" data-a="nwok" data-x="'+id+'">Uložit</button></div></div>';
  if(V.s1==id)h+='<div class="s1f"><div class="lb">Váha 1. série (kg)</div><input id="s1w" inputmode="decimal" value="'+esc(l?l.w:"")+'" placeholder="např. 25"><div class="lb">Počet opakování</div><input id="s1r" inputmode="numeric" value="'+esc(l?l.r:"")+'" placeholder="např. 10"><div class="mu" style="margin-top:6px">Záznam se uloží s dnešním datem'+(l&&l.d==td?' a přepíše dnešní.':'.')+'</div><div class="row"><button class="p" data-a="s1ok" data-x="'+id+'">Uložit</button>'+(l?'<button class="d" data-a="s1del" data-x="'+id+'">Smazat poslední</button>':'')+'</div></div>';
  else if(l)h+='<div class="s1i"><b>1. série:</b> '+fmt(l)+' <span class="mu">· '+(l.d==td?'dnes':fds(pDt(l.d)))+'</span>'+(pv?'<div class="mu">předtím: '+fmt(pv)+' · '+fds(pDt(pv.d))+'</div>':'')+'</div>';
@@ -646,11 +651,11 @@ function render0(){
   var tot=S.parts.reduce(function(a,q){return a+cnt(q.id)},0);
   h='<h1 style="text-align:center">No pain, no gain! 💪</h1>'+bkBanner()+'<div class="wk"><button data-a="wp">‹</button><span><b>'+wkLabel()+'</b> · '+tot+' sérií</span><button data-a="wn">›</button></div>'+
   '<div class="pg">'+S.parts.map(function(q,i){var c=cnt(q.id);return'<div class="card part"'+(V.hr?'':' data-a="open" data-p="'+q.id+'"')+'><div class="n pn2">'+pic(q)+'<span>'+esc(q.name)+'</span></div><div class="c"><span>'+q.ex.length+' cviků</span><span class="badge'+(c?' on':'')+'">'+c+'</span></div>'+(V.hr?'<div class="mh"><button data-a="pmv" data-d="-1" data-x="'+q.id+'"'+(i==0?' disabled':'')+'>◀</button><button data-a="pmv" data-d="1" data-x="'+q.id+'"'+(i==S.parts.length-1?' disabled':'')+'>▶</button></div>':'')+'</div>'}).join("")+'</div>'+
-  '<div class="row"><button data-a="addpart">+ Nová partie</button><button data-a="hrd" class="'+(V.hr?'p':'')+'">'+(V.hr?'Hotovo':'↕ Řadit')+'</button></div><div class="row"><button data-a="exp">⬇ Export zálohy</button><button data-a="imp">⬆ Import zálohy / plánu</button></div><div class="mu" style="text-align:center;margin-top:20px">Verze '+VER+'<br>Poslední záloha: '+(S.lastBackup?new Date(S.lastBackup).toLocaleDateString("cs-CZ"):'zatím žádná')+'</div>';
+  '<div class="row"><button data-a="addpart">+ Nová partie</button><button data-a="hrd" class="'+(V.hr?'p':'')+'">'+(V.hr?'Hotovo':'↕ Řadit')+'</button></div><div class="row"><button data-a="pu" class="'+(V.pu?'p':'')+'" style="width:100%">'+(V.pu?'🔓 Úpravy minulých týdnů: zapnuto (klepni pro vypnutí)':'🔒 Úpravy minulých týdnů: vypnuto')+'</button></div><div class="row"><button data-a="exp">⬇ Export zálohy</button><button data-a="imp">⬆ Import zálohy / plánu</button></div><div class="mu" style="text-align:center;margin-top:20px">Verze '+VER+'<br>Poslední záloha: '+(S.lastBackup?new Date(S.lastBackup).toLocaleDateString("cs-CZ"):'zatím žádná')+'</div>';
  }else{
   h='<div class="stk"><div class="top"><button class="bk" data-a="back">← Partie</button><h2 class="pn2">'+(p.icon?'<img class="pi" src="'+p.icon+'" alt="">':'')+'<span>'+esc(p.name)+'</span></h2></div>';
-  h+='<div class="wk" style="margin-bottom:8px"><button data-a="wp">‹</button><span><b>'+wkLabel()+'</b> · '+wkRange(V.o)+'</span><button data-a="wn">›</button></div><div class="seg"><button data-a="wk2" class="'+(V.o<-1?'on':'')+'">'+(V.o<-1?'−'+(-V.o)+' týd.':'Starší')+'</button><button data-a="wk1" class="'+(V.o==-1?'on':'')+'">Minulý</button><button data-a="wk0" class="'+(V.o==0?'on':'')+'">Tento</button><button data-a="wk3" class="'+(V.o==1?'on':'')+'">Příští</button></div>'+(V.o<0?'<div class="row" style="margin-top:8px"><button data-a="pu" class="'+(V.pu?'p':'')+'" style="width:100%">'+(V.pu?'🔓 Hotovo – zamknout minulý týden':'✎ Upravit minulý týden (doplnit zaškrtnutí)')+'</button></div>':'')+
-  '<div class="sets"><div class="mu"><b style="color:var(--tx)">'+wkLabel()+'</b><br>série · hotovo '+doneN(p)+'/'+p.ex.length+'</div><button data-a="m">−</button><span class="v">'+cnt(p.id)+'</span><button class="p" data-a="pl">+</button></div></div>';
+  h+='<div class="wk" style="margin-bottom:8px"><button data-a="wp">‹</button><span><b>'+wkLabel()+'</b> · '+wkRange(V.o)+(V.o<0&&V.pu?' · 🔓':'')+'</span><button data-a="wn">›</button></div><div class="seg"><button data-a="wk2" class="'+(V.o<-1?'on':'')+'">'+(V.o<-1?'−'+(-V.o)+' týd.':'Starší')+'</button><button data-a="wk1" class="'+(V.o==-1?'on':'')+'">Minulý</button><button data-a="wk0" class="'+(V.o==0?'on':'')+'">Tento</button><button data-a="wk3" class="'+(V.o==1?'on':'')+'">Příští</button></div>'+
+  '<div class="sets"><div class="mu"><b style="color:var(--tx)">'+wkLabel()+'</b><br>série · hotovo '+doneN(p)+'/'+p.ex.length+(xsum(p)?' · součet cviků':'')+'</div>'+(xsum(p)?'<span class="v">'+cnt(p.id)+'</span>':'<button data-a="m">−</button><span class="v">'+cnt(p.id)+'</span><button class="p" data-a="pl">+</button>')+'</div></div>';
   if(V.r)h+='<div class="card" style="display:flex;align-items:center;justify-content:space-between"><b>Řazení cviků</b><button class="p" data-a="rord">Hotovo</button></div>';
   h+=p.ex.map(function(x,i){return exHtml(x,i,p.ex.length)}).join("");
   h+='<button class="p" data-a="addex" style="width:100%">+ Přidat cvik</button><div class="row"><button data-a="rord" class="'+(V.r?'p':'')+'">'+(V.r?'Hotovo':'↕ Řadit cviky')+'</button><button data-a="pset">⚙ Partie</button></div>';
@@ -666,13 +671,13 @@ function shrink(f,mx){return new Promise(function(r){var rd=new FileReader();rd.
 (function(){var sx=0,sy=0,st=0,ok=false;
 document.addEventListener("touchstart",function(e){var t=e.target;ok=e.touches.length==1&&!(t.closest&&t.closest("input,textarea,select,.imgs,.stk .seg,svg,canvas"));sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now()},{passive:true});
 document.addEventListener("touchend",function(e){if(!ok)return;ok=false;var c=e.changedTouches[0],dx=c.clientX-sx,dy=c.clientY-sy;if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8||Date.now()-st>700)return;var nx=dx<0;
- if(V.p&&!V.pg&&!V.r&&!V.ed&&!V.s){V.o=nx?Math.min(1,V.o+1):V.o-1;if(V.o>=0)V.pu=false;V.s1=null;V.nw=null;render()}
+ if(V.p&&!V.pg&&!V.r&&!V.ed&&!V.s){V.o=nx?Math.min(1,V.o+1):V.o-1;V.s1=null;V.nw=null;render()}
  else if(V.pg=="plan"&&!V.pe){V.po+=nx?1:-1;render()}
  else if(!V.pg&&!V.p){V.o=nx?Math.min(1,V.o+1):V.o-1;render()}},{passive:true})})();
 document.addEventListener("click",function(ev){
  var t=ev.target.closest("[data-a]");if(!t)return;var a=t.dataset.a,p=curP(),id=t.dataset.x;
- if(a=="open"){V.pu=false;V.p=t.dataset.p;V.x=V.ed=null;V.r=V.s=false;scrollTo(0,0)}
- else if(a=="back"){V.pu=false;V.p=null;V.x=V.ed=null;V.r=V.s=false}
+ if(a=="open"){V.p=t.dataset.p;V.x=V.ed=null;V.r=V.s=false;scrollTo(0,0)}
+ else if(a=="back"){V.p=null;V.x=V.ed=null;V.r=V.s=false}
  else if(a=="tog"){V.x=V.x==id?null:id;V.ed=null;V.s1=null;V.nw=null}
  else if(a=="s1"){V.s1=V.s1==id?null:id;V.nw=null}
  else if(a=="s1ok"){var x=fx(id),w1=document.getElementById("s1w").value.trim(),r1v=document.getElementById("s1r").value.trim();if(w1||r1v){x.s1h=x.s1h||[];var td1=isoD(new Date()),en={d:td1,w:w1,r:r1v},lt=x.s1h[x.s1h.length-1];if(lt&&lt.d==td1)x.s1h[x.s1h.length-1]=en;else x.s1h.push(en)}V.s1=null}
@@ -718,9 +723,9 @@ document.addEventListener("click",function(ev){
  else if(a=="snz")S.snooze=Date.now()+864e5
  else if(a=="hrd")V.hr=!V.hr
  else if(a=="pmv"){var i=S.parts.findIndex(function(q){return q.id==id}),j=i+ +t.dataset.d;if(j<0||j>=S.parts.length)return;var q=S.parts.splice(i,1)[0];S.parts.splice(j,0,q)}
- else if(a=="pu")V.pu=!V.pu;else if(a=="wk0"){V.o=0;V.pu=false}else if(a=="wk1")V.o=-1;else if(a=="wk3"){V.o=1;V.pu=false}else if(a=="wk2")V.o=V.o<-1?V.o-1:-2;
- else if(a=="wp")V.o--;else if(a=="wn"){V.o=Math.min(1,V.o+1);if(V.o>=0)V.pu=false}
- else if(a=="pl")setN(1);else if(a=="m")setN(-1);
+ else if(a=="pu")V.pu=!V.pu;else if(a=="wk0")V.o=0;else if(a=="wk1")V.o=-1;else if(a=="wk3")V.o=1;else if(a=="wk2")V.o=V.o<-1?V.o-1:-2;
+ else if(a=="wp")V.o--;else if(a=="wn")V.o=Math.min(1,V.o+1)
+ else if(a=="pl")setN(1);else if(a=="m")setN(-1);else if(a=="xp"||a=="xm"){if(xLocked(id))return;xset(p,id,a=="xp"?1:-1)}
  else if(a=="addpart"){var n=prompt("Název partie:");if(!n)return;S.parts.push({id:uid(),name:n,ex:[]})}
  else if(a=="delpart"){if(!confirm("Smazat celou partii včetně cviků?"))return;S.parts=S.parts.filter(function(q){return q!=p});V.p=null;V.s=false}
  else if(a=="addex"){var nx={id:uid(),name:"Nový cvik",cur:"",w:"",n:"",links:"",imgs:[]};p.ex.push(nx);V.x=V.ed=nx.id}

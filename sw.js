@@ -1,4 +1,4 @@
-const C = "fitness-v37";
+const C = "fitness-v38";
 const F = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(F)));
