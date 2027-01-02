@@ -156,7 +156,7 @@ a{color:var(--ac)}
 .asm{padding:6px}.asm img{display:block;width:100%;border-radius:10px}
 .s1b{margin:10px 0 0}.s1i{margin-top:10px;padding:9px 12px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;font-size:15px}.s1f{margin-top:10px;padding:2px 12px 12px;background:var(--bg);border:1px solid var(--ln);border-radius:12px}
 .pr{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;margin-bottom:8px}.pr .chip{flex:none;box-sizing:border-box;width:112px;padding-left:6px;padding-right:6px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pxs{flex-wrap:nowrap}
-.pxs{display:flex;gap:6px;flex-wrap:wrap}
+.pxs{display:flex;gap:6px;flex-wrap:wrap}.pr .chip{width:100px}.pr .pt2{width:96px;height:96px;border-radius:12px}.pr .pxb{border-radius:14px}.pr .pxs{gap:6px}.pr .alb{font-size:13px;padding:3px 6px;right:5px;bottom:5px}
 .pt2{width:56px;height:56px;border-radius:10px;object-fit:cover;display:block;border:1px solid var(--ln);background:var(--bg)}
 .pt2.ph{display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1.1;text-align:center;padding:3px;overflow:hidden;color:var(--mu);box-sizing:border-box}
 .pxb{padding:0;min-width:0;border:2px solid transparent;border-radius:13px;background:none;position:relative;flex:none;line-height:0}
@@ -245,7 +245,7 @@ var SEED=[
 ["Spiderman plank","",""]
 ]]
 ];
-var VER="v44";
+var VER="v45";
 var S,V={sp:"90",sm:"c",sf:null,sx:null,sn:20,sall:false,sfrom:null,s1:null,nw:null,asum:false,aimg:null,aurl:null,ablob:null,aerr:null,po:0,pg:null,pe:false,hr:false,p:null,o:0,x:null,ed:null,r:false,s:false,img:null};
 var uid=function(){return Math.random().toString(36).slice(2,9)};
 function seed(){return{parts:SEED.map(function(p){return{id:uid(),name:p[0],ex:p[1].map(function(x){return{id:uid(),name:x[0],w:x[1],n:x[2],links:"",imgs:[]}})}}),sets:{}}}
