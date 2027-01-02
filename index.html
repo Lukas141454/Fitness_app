@@ -245,7 +245,7 @@ var SEED=[
 ["Spiderman plank","",""]
 ]]
 ];
-var VER="v43";
+var VER="v44";
 var S,V={sp:"90",sm:"c",sf:null,sx:null,sn:20,sall:false,sfrom:null,s1:null,nw:null,asum:false,aimg:null,aurl:null,ablob:null,aerr:null,po:0,pg:null,pe:false,hr:false,p:null,o:0,x:null,ed:null,r:false,s:false,img:null};
 var uid=function(){return Math.random().toString(36).slice(2,9)};
 function seed(){return{parts:SEED.map(function(p){return{id:uid(),name:p[0],ex:p[1].map(function(x){return{id:uid(),name:x[0],w:x[1],n:x[2],links:"",imgs:[]}})}}),sets:{}}}
@@ -624,7 +624,8 @@ function pgHtml(){
  if(V.pg=="an")return anHtml();
  var h;
  if(V.pg=="warm"){
-  h='<div class="top"><button class="bk" data-a="back2">← Domů</button><h2>🔥 Zahřátí</h2></div>';
+  h='<div class="top"><button class="bk" data-a="back2">← Domů</button><h2>ℹ️ Informace</h2></div>';
+  if(!V.pe)h+=infoPlan()+'<div class="lb" style="margin:14px 4px 6px">🔥 Zahřátí</div>';
   if(V.pe)h+='<div class="card"><textarea data-f="warm" style="min-height:320px">'+esc(S.warm)+'</textarea><div class="row"><button class="p" data-a="pdone">Hotovo</button></div></div>';
   else h+='<div class="card">'+(S.warm?'<div class="tx">'+esc(S.warm)+'</div>':'<div class="mu">Zatím nic. Klepni na Upravit a napiš si, jak se zahřívat.</div>')+'<div class="row"><button data-a="pedit">✎ Upravit</button></div></div>';
   return h}
@@ -647,7 +648,17 @@ function pgHtml(){
  if(V.pe)h+='<div class="row"><button data-a="pcp">⎘ Převzít z předchozího týdne</button></div>';
  return h}
 function render(){render0();navR()}
-function navR(){var T=[["home","🏠","Domů"],["plan","📅","Rozvrh"],["stats","📈","Statistiky"],["an","🧠","Analýza"],["warm","🔥","Zahřátí"]],cur=V.pg||"home";document.getElementById("nav").innerHTML=T.map(function(t){return'<button data-a="nav" data-x="'+t[0]+'" class="'+(cur==t[0]?'on':'')+'"><span class="ni">'+t[1]+'</span><span class="nl">'+t[2]+'</span></button>'}).join("")}
+function infoPlan(){var st=new Date(2027,0,4),t=new Date(),m=new Date(t.getFullYear(),t.getMonth(),t.getDate());m.setDate(m.getDate()-((m.getDay()+6)%7));var n=Math.round((m-st)/6048e5)+1,now;
+ if(n<1)now="Plán začíná v pondělí 4. 1. 2027.";else if(n>8)now="Tento dvouměsíční plán (týdny 1–8) už skončil.";else now="Právě teď: <b>týden "+n+" z 8</b>"+(n==4||n==8?" – odlehčený (2 série místo 3)":"")+", druhý cvik se mění "+(n%2?"v tomto týdnu":"od minulého týdne")+".";
+ return'<div class="card"><div class="lb" style="margin-top:0">Plán na 2 měsíce · 4. 1. – 28. 2. 2027</div><div class="tx">'+now+'</div>'+
+ '<div class="lb">Rozvrh týdne</div><div class="tx"><b>Pondělí:</b> Prsa, Záda, Biceps, Nohy<br><b>Středa:</b> Prsa, Ramena, Biceps, Triceps<br><b>Pátek:</b> Záda, Ramena, Triceps, Nohy<br><span class="mu">Úterý, čtvrtek, víkend volno. Co přesně cvičit, vidíš v Rozvrhu (obrázky cviků).</span></div>'+
+ '<div class="lb">Jak je plán postavený</div><div class="tx">• Každá partie 2× týdně, v každém tréninku 2 cviky × 3 série (12 sérií týdně na partii).<br>• Na každou partii jsou <b>2 stálé základní cviky</b> (★, celých 8 týdnů) a <b>2 střídavé</b>, které se mění po dvou týdnech: týdny 1–2, 3–4, 5–6, 7–8.<br>• Nohy v pátku: dřepy stálé, druhý cvik se střídá Lýtka ↔ Sled calf press.<br>• Tlaky a tahy jsou vyvážené a cviky neberou sílu partii, která jde ten den později (žádné tricepsové tlaky před tricepsem).</div>'+
+ '<div class="lb">Série a progres</div><div class="tx">• 8–12 opakování (nohy 10–15), poslední série blízko selhání, v zásobě 1–2 opakování.<br>• Když dáš <b>12 opakování ve všech sériích</b>, příště přidej váhu (nejmenší krok) a opakování zase klesnou na 8–10.<br>• Zapisuj novou váhu a 1. sérii (váha × opakování), ať vidíš progres ve Statistikách.<br>• Pauza mezi sériemi 1,5–3 minuty, u základních cviků spíš delší.</div>'+
+ '<div class="lb">Odlehčené týdny</div><div class="tx">Týden 4 (25.–31. 1.) a týden 8 (22.–28. 2.): 2 série místo 3 nebo asi o 10 % nižší váha, čistá technika. Další týden pokračuj silněji.</div>'+
+ '<div class="lb">Když je stroj obsazený</div><div class="tx">Značka <b>↔</b> u cviku v Rozvrhu znamená, že máš náhradu. Po rozkliknutí cviku je nahoře „Náhrada, když je obsazeno“. Klepni, cvič ji a zápis dělej u ní.</div>'+
+ '<div class="lb">Loket a předloktí</div><div class="tx">Kladiva jsou z plánu vyřazená. Jakmile bolest u cviku vzroste nebo trvá, cvik vynech nebo uber váhu. Když bolí víc než 2–3 týdny, nech to vyšetřit.</div>'+
+ '<div class="lb">Záloha</div><div class="tx">Appka po 3 dnech upozorní na zálohu. Ulož ji do telefonu a čas od času pošli na Disk.</div></div>'}
+function navR(){var T=[["home","🏠","Domů"],["plan","📅","Rozvrh"],["stats","📈","Statistiky"],["an","🧠","Analýza"],["warm","ℹ️","Informace"]],cur=V.pg||"home";document.getElementById("nav").innerHTML=T.map(function(t){return'<button data-a="nav" data-x="'+t[0]+'" class="'+(cur==t[0]?'on':'')+'"><span class="ni">'+t[1]+'</span><span class="nl">'+t[2]+'</span></button>'}).join("")}
 function render0(){
  if(V.pg){document.getElementById("app").innerHTML=pgHtml();return}
  var h="",p=curP();
