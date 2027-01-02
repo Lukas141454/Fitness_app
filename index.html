@@ -89,7 +89,7 @@ a{color:var(--ac)}
 .sets{top:calc(env(safe-area-inset-top,0px) + 60px)}
 .stk{position:sticky;top:env(safe-area-inset-top,0px);z-index:7;background:var(--bg);margin:0 -12px 10px;padding:6px 12px 4px}
 .stk .top{position:static;height:auto;margin:0 0 6px;padding:0}
-.stk .seg{margin-bottom:6px}.stk .seg button{padding:8px 2px;font-size:14px}
+.stk>.card{margin:0 0 6px;padding:6px 10px}.stk>.card .mu{display:inline;margin-left:6px;font-size:13px}.stk>.card b{font-size:15px}.stk .seg{margin-bottom:6px}.stk .seg button{padding:8px 2px;font-size:14px}
 .stk .sets{position:static;margin:0;padding:6px 12px}.stk .sets button{width:42px;height:42px}.stk .sets .v{font-size:24px}
 .card.op{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac),0 4px 18px rgba(255,122,51,.22)}
 .card.op>.rw{background:linear-gradient(90deg,rgba(255,122,51,.30),rgba(255,122,51,.12));margin:-12px -12px 0;padding:14px 12px;border-radius:13px 13px 0 0;border-left:5px solid var(--ac)}
@@ -245,7 +245,7 @@ var SEED=[
 ["Spiderman plank","",""]
 ]]
 ];
-var VER="v41";
+var VER="v42";
 var S,V={sp:"90",sm:"c",sf:null,sx:null,sn:20,sall:false,sfrom:null,s1:null,nw:null,asum:false,aimg:null,aurl:null,ablob:null,aerr:null,po:0,pg:null,pe:false,hr:false,p:null,o:0,x:null,ed:null,r:false,s:false,img:null};
 var uid=function(){return Math.random().toString(36).slice(2,9)};
 function seed(){return{parts:SEED.map(function(p){return{id:uid(),name:p[0],ex:p[1].map(function(x){return{id:uid(),name:x[0],w:x[1],n:x[2],links:"",imgs:[]}})}}),sets:{}}}
@@ -628,9 +628,9 @@ function pgHtml(){
  var D=["Pondělí","Úterý","Středa","Čtvrtek","Pátek","Sobota","Neděle"],td=(new Date().getDay()+6)%7,k=wk(V.po),m=mon(V.po),e=new Date(m);
  e.setDate(e.getDate()+6);
  var P=V.pe?planFor(k):planGet(k);
- h='<div class="top"><button class="bk" data-a="back2">← Domů</button><h2>📅 Plán</h2><button data-a="'+(V.pe?'pdone':'pedit')+'" class="'+(V.pe?'p':'')+'">'+(V.pe?'Hotovo':'✎ Upravit')+'</button></div>'+
+ h='<div class="stk"><div class="top"><button class="bk" data-a="back2">← Domů</button><h2>📅 Plán</h2><button data-a="'+(V.pe?'pdone':'pedit')+'" class="'+(V.pe?'p':'')+'">'+(V.pe?'Hotovo':'✎ Upravit')+'</button></div>'+
  '<div class="card" style="text-align:center"><b>'+fd(m)+' – '+fd(e)+' '+e.getFullYear()+'</b><div class="mu">týden '+(+k.split("-")[1])+(V.po==0?' · tento týden':V.po==1?' · příští týden':V.po==-1?' · minulý týden':'')+'</div></div>'+
- '<div class="seg"><button data-a="ppw">◀ Předchozí</button><button data-a="pw0" class="'+(V.po==0?'on':'')+'">Tento týden</button><button data-a="pnw">Další ▶</button></div>';
+ '<div class="seg"><button data-a="ppw">◀ Předchozí</button><button data-a="pw0" class="'+(V.po==0?'on':'')+'">Tento týden</button><button data-a="pnw">Další ▶</button></div></div>';
  h+=D.map(function(d,i){
   var ids=P[i]=(P[i]||[]).filter(function(id){return S.parts.some(function(q){return q.id==id})}),body,date=new Date(m);date.setDate(date.getDate()+i);
   var sel=ids.map(function(id){return S.parts.find(function(q){return q.id==id})});
