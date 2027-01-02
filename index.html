@@ -67,7 +67,7 @@ a{color:var(--ac)}
 .th{width:auto;flex:1 1 0;min-width:0;height:112px}.th.ph{opacity:.5;font-size:26px}
 .th.nmx{flex:2 1 0;justify-content:flex-start;padding:10px;font-weight:600;font-size:16px;text-align:left;line-height:1.25}
 .rc{width:98px;flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between}
-.rb{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.rc:not(.o) .rb{width:100%;align-items:center}.rc:not(.o) .wt{white-space:nowrap;text-align:center}.sc{display:flex;align-items:center;justify-content:center;gap:2px}.sc button{width:31px;height:31px;padding:0;border-radius:9px;font-size:20px;line-height:1}.sc button[disabled]{opacity:.35}.rc.o .sc{display:none}.sc span{min-width:26px;text-align:center;font-weight:800;font-size:18px}.wt .st{font-size:13px;margin-right:3px}
+.rb{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.rc:not(.o) .rb{width:100%;align-items:center}.rc:not(.o) .wt{white-space:nowrap;text-align:center}.xc{display:flex;align-items:center;justify-content:center;gap:2px}.xc button{width:31px;height:31px;padding:0;border-radius:9px;font-size:20px;line-height:1}.xc button[disabled]{opacity:.35}.rc.o .xc{display:none}.xc span{min-width:26px;text-align:center;font-weight:800;font-size:18px}.wt .st{font-size:13px;margin-right:3px}
 .rw .wt{font-size:18px;margin:0;text-align:right;line-height:1.1;word-break:break-word}
 .ck{position:static;width:38px;height:38px;font-size:22px;border-radius:10px}
 .st{position:static;font-size:17px}
@@ -245,7 +245,7 @@ var SEED=[
 ["Spiderman plank","",""]
 ]]
 ];
-var VER="v40";
+var VER="v41";
 var S,V={sp:"90",sm:"c",sf:null,sx:null,sn:20,sall:false,sfrom:null,s1:null,nw:null,asum:false,aimg:null,aurl:null,ablob:null,aerr:null,po:0,pg:null,pe:false,hr:false,p:null,o:0,x:null,ed:null,r:false,s:false,img:null};
 var uid=function(){return Math.random().toString(36).slice(2,9)};
 function seed(){return{parts:SEED.map(function(p){return{id:uid(),name:p[0],ex:p[1].map(function(x){return{id:uid(),name:x[0],w:x[1],n:x[2],links:"",imgs:[]}})}}),sets:{}}}
@@ -280,7 +280,7 @@ var dv=isDone(x.id)|0,ro=V.o<0&&V.ed!=x.id&&!V.pu,ck=V.r?'':'<div class="cks">'+
 star=x.top?'<span class="st">★</span>':'<span></span>';
 var mv=V.r?'<div class="mv"><button data-a="top" data-x="'+x.id+'"'+(cu?'':' disabled')+'>⤒</button><button data-a="up" data-x="'+x.id+'"'+(cu?'':' disabled')+'>▲</button><button data-a="down" data-x="'+x.id+'"'+(cd?'':' disabled')+'>▼</button></div>':'';
 var op=V.x==x.id&&!V.r,left=op?'<div class="oname">'+esc(x.name)+'</div>':(x.imgs.length?slot(0)+slot(1):'<div class="th nmx">'+esc(x.name)+'</div>');
-var xl=xLocked(x.id),sc=V.r?'':'<div class="sc"><button data-a="xm" data-x="'+x.id+'"'+(xl||!xcnt(x.id)?' disabled':'')+'>−</button><span>'+xcnt(x.id)+'</span><button data-a="xp" data-x="'+x.id+'"'+(xl?' disabled':'')+'>+</button></div>';
+var xl=xLocked(x.id),sc=V.r?'':'<div class="xc"><button data-a="xm" data-x="'+x.id+'"'+(xl||!xcnt(x.id)?' disabled':'')+'>−</button><span>'+xcnt(x.id)+'</span><button data-a="xp" data-x="'+x.id+'"'+(xl?' disabled':'')+'>+</button></div>';
 var rc=V.r?mv:'<div class="rc'+(op?' o':'')+'"><div class="rb">'+sc+'<div class="wt">'+(x.top?'<span class="st">★</span>':'')+(x.cur?esc(x.cur):'–')+'</div>'+ck+'</div></div>';
 var h='<div class="card'+(dv&1?' dn':'')+(dv&2?' dn2':'')+(op?' op':'')+'"><div class="rw"'+(V.r?'':' data-a="tog" data-x="'+x.id+'"')+'>'+left+rc+'</div>';
  if(V.x==x.id&&!V.r){
@@ -605,7 +605,7 @@ function anSecUi(x){var p=curP(),g=gk(p),sc=anSec(x,p);var cs=S.parts.filter(fun
  return'<div class="lb">Zatěžuje také <span style="text-transform:none">('+(Array.isArray(x.sec)?'nastaveno':'odhad aplikace')+')</span></div><div class="chips">'+cs.map(function(q){var on=sc.indexOf(gk(q))>-1;return'<button class="chip'+(on?' on':'')+'" data-a="xs" data-x="'+x.id+'" data-g="'+gk(q)+'">'+esc(q.name)+'</button>'}).join("")+'</div>'}
 function s1w(w){w=String(w==null?"":w);return/^[\d.,]+$/.test(w)?w+" kg":w}
 function s1Ui(x){var a=x.s1h||[],l=a[a.length-1],pv=a[a.length-2],td=isoD(new Date()),id=x.id,fmt=function(e){return esc(s1w(e.w))+' × '+esc(e.r)+' opak.'};
- var xl=xLocked(id),h='<div class="row" style="align-items:center;justify-content:space-between"><span class="mu">Série ('+wkLabel().toLowerCase()+')</span><div class="sc"><button data-a="xm" data-x="'+id+'"'+(xl||!xcnt(id)?' disabled':'')+'>−</button><span>'+xcnt(id)+'</span><button data-a="xp" data-x="'+id+'"'+(xl?' disabled':'')+'>+</button></div></div><div class="row s1b"><button class="p" data-a="nw" data-x="'+id+'">'+(V.nw==id?'✕ Zavřít':'⬆ Nová váha')+'</button><button data-a="s1" data-x="'+id+'">'+(V.s1==id?'✕ Zavřít':(l?'✎':'＋')+' 1. série')+'</button></div>';
+ var xl=xLocked(id),h='<div class="row" style="align-items:center;justify-content:space-between"><span class="mu">Série ('+wkLabel().toLowerCase()+')</span><div class="xc"><button data-a="xm" data-x="'+id+'"'+(xl||!xcnt(id)?' disabled':'')+'>−</button><span>'+xcnt(id)+'</span><button data-a="xp" data-x="'+id+'"'+(xl?' disabled':'')+'>+</button></div></div><div class="row s1b"><button class="p" data-a="nw" data-x="'+id+'">'+(V.nw==id?'✕ Zavřít':'⬆ Nová váha')+'</button><button data-a="s1" data-x="'+id+'">'+(V.s1==id?'✕ Zavřít':(l?'✎':'＋')+' 1. série')+'</button></div>';
  if(V.nw==id)h+='<div class="s1f"><div class="lb">Nová nejtěžší váha (kg)</div><input id="nwv" inputmode="decimal" value="" placeholder="'+(wNum(x.cur)!=null?'nyní '+esc(String(wNum(x.cur)).replace(".",",")):'např. 30')+'"><div class="mu" style="margin-top:6px">'+(x.cur?'Dosavadní váha '+esc(x.cur)+' se uloží do starších vah.':'')+'</div><div class="row"><button class="p" data-a="nwok" data-x="'+id+'">Uložit</button></div></div>';
  if(V.s1==id)h+='<div class="s1f"><div class="lb">Váha 1. série (kg)</div><input id="s1w" inputmode="decimal" value="'+esc(l?l.w:"")+'" placeholder="např. 25"><div class="lb">Počet opakování</div><input id="s1r" inputmode="numeric" value="'+esc(l?l.r:"")+'" placeholder="např. 10"><div class="mu" style="margin-top:6px">Záznam se uloží s dnešním datem'+(l&&l.d==td?' a přepíše dnešní.':'.')+'</div><div class="row"><button class="p" data-a="s1ok" data-x="'+id+'">Uložit</button>'+(l?'<button class="d" data-a="s1del" data-x="'+id+'">Smazat poslední</button>':'')+'</div></div>';
  else if(l)h+='<div class="s1i"><b>1. série:</b> '+fmt(l)+' <span class="mu">· '+(l.d==td?'dnes':fds(pDt(l.d)))+'</span>'+(pv?'<div class="mu">předtím: '+fmt(pv)+' · '+fds(pDt(pv.d))+'</div>':'')+'</div>';
